@@ -70,6 +70,11 @@ const HAND_BLADE_BONUS = 80;
 const TACTICAL_SET_BONUS = 100;
 const DELUXE_SET_BONUS = 200;
 
+// Station Trade Commission appraisal fee: charged on top of the appraised
+// value, not part of the guide's own pricing rules.
+const HAND_FEE_BASE = 20;
+const HAND_FEE_RATE = 0.15; // 15% of the appraised value (after the 50cr floor)
+
 // ============================================================
 // Application state
 // ============================================================
@@ -500,6 +505,14 @@ function computeHand() {
     breakdown.push({ label: 'Minimum value floor applied', amount: HAND_MIN - total });
     total = HAND_MIN;
   }
+
+  // Station Trade Commission appraisal fee: a flat 20 credits plus 15% of
+  // the appraised value, charged on top and shown as its own line so the
+  // total reflects what the seller actually walks away with.
+  const appraisedValue = total;
+  const fee = Math.round(HAND_FEE_BASE + appraisedValue * HAND_FEE_RATE);
+  breakdown.push({ label: `Appraisal Fee (${HAND_FEE_BASE}cr + ${HAND_FEE_RATE * 100}%)`, amount: -fee });
+  total = appraisedValue - fee;
 
   return {
     variant: 'good',

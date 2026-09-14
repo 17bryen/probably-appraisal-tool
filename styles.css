@@ -149,24 +149,25 @@ body {
   min-height: 0;
   display: grid;
   grid-template-columns: minmax(0, 1.5fr) minmax(280px, 1fr);
+  align-items: start;
   gap: 16px;
   padding: 0 clamp(16px, 3vw, 36px) 20px;
 }
 
 .panel { min-height: 0; min-width: 0; }
 
-/* ===== Glass card holding every condition row ===== */
+/* ===== Glass card holding every condition row =====
+   Sized to fit its rows, not stretched to the panel's full height — a
+   handful of rows shouldn't produce a huge slab of empty glass. */
 .conditions-card {
-  height: 100%;
   display: flex;
   flex-direction: column;
-  justify-content: space-evenly;
   background: var(--glass-bg);
   backdrop-filter: blur(var(--glass-blur)) saturate(140%);
   -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(140%);
   border: 1px solid var(--glass-border);
   border-radius: var(--radius);
-  padding: 6px 22px;
+  padding: 4px 22px;
   box-shadow: 0 8px 32px rgba(0, 0, 0, 0.25);
 }
 
@@ -175,7 +176,7 @@ body {
   align-items: center;
   justify-content: space-between;
   gap: 14px;
-  padding: 10px 0;
+  padding: 12px 0;
   border-bottom: 1px solid rgba(255, 255, 255, 0.1);
   flex-wrap: wrap;
 }
@@ -356,12 +357,12 @@ body {
   box-shadow: 0 4px 14px rgba(255, 107, 129, 0.4);
 }
 
-/* ===== Receipt panel ===== */
-.receipt-panel { height: 100%; }
+/* ===== Receipt panel =====
+   Sized to fit its line items, not stretched to the panel's full height. */
+.receipt-panel { height: auto; }
 
 .receipt {
   position: relative;
-  height: 100%;
   display: flex;
   flex-direction: column;
   background: var(--glass-bg-strong);
