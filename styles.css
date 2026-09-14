@@ -472,6 +472,18 @@ body {
 
 .breakdown li.reason { color: var(--danger); }
 
+/* Informational line (e.g. appraisal fee) — visually set apart so it never
+   reads as something that was added into the total above it. */
+.breakdown li.info {
+  color: var(--text-dim);
+  font-style: italic;
+  border-top: 1px dashed rgba(255, 255, 255, 0.16);
+  border-bottom: none;
+  margin-top: 4px;
+  padding-top: 10px;
+}
+.breakdown li.info .amount { color: var(--text-dim); font-weight: 500; }
+
 .breakdown li .amount { color: var(--text-main); font-variant-numeric: tabular-nums; white-space: nowrap; font-weight: 600; }
 .breakdown li .amount.positive { color: var(--amp-4); }
 .breakdown li .amount.negative { color: var(--danger); }

@@ -507,17 +507,15 @@ function computeHand() {
   }
 
   // Station Trade Commission appraisal fee: a flat 20 credits plus 15% of
-  // the appraised value, charged on top and shown as its own line so the
-  // total reflects what the seller actually walks away with.
-  const appraisedValue = total;
-  const fee = Math.round(HAND_FEE_BASE + appraisedValue * HAND_FEE_RATE);
-  breakdown.push({ label: `Appraisal Fee (${HAND_FEE_BASE}cr + ${HAND_FEE_RATE * 100}%)`, amount: -fee });
-  total = appraisedValue - fee;
+  // the appraised value. This is purely informational — the Commission
+  // charges it separately, it does NOT come out of the item's total value.
+  const fee = Math.round(HAND_FEE_BASE + total * HAND_FEE_RATE);
 
   return {
     variant: 'good',
     total,
     breakdown,
+    feeInfo: { label: `Appraisal Fee (${HAND_FEE_BASE}cr + ${HAND_FEE_RATE * 100}%)`, amount: fee },
     statusLabel: setBonusLabel || 'APPRAISED',
     stampLabel: 'APPRAISED',
   };
@@ -558,6 +556,16 @@ function renderResult(result) {
     li.innerHTML = `<span>${item.label}</span><span class="amount ${cls}">${sign}${item.amount} cr</span>`;
     breakdownEl.appendChild(li);
   });
+
+  // Informational only — e.g. the Commission's appraisal fee. Rendered
+  // separately from the breakdown so it's visually clear it is NOT part of
+  // the total value above (it doesn't add up into it).
+  if (result.feeInfo) {
+    const li = document.createElement('li');
+    li.className = 'info';
+    li.innerHTML = `<span>${result.feeInfo.label}</span><span class="amount">${result.feeInfo.amount} cr</span>`;
+    breakdownEl.appendChild(li);
+  }
 
   animateTotal(result.total);
   totalEl.classList.toggle('counterfeit', result.variant === 'bad');
