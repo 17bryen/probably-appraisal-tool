@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="es">
+<html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -27,64 +27,64 @@
         <!-- 1. Packaging -->
         <div class="row">
           <div class="row-label">
-            <span class="name">Empaque</span>
+            <span class="name">Packaging</span>
           </div>
           <div class="switch" data-group="packaging" data-value="sealed">
-            <button class="switch-opt" data-value="sealed" data-active="true">Sellado</button>
-            <button class="switch-opt switch-danger" data-value="counterfeit">Roto / Falso</button>
+            <button class="switch-opt" data-value="sealed" data-active="true">Sealed</button>
+            <button class="switch-opt switch-danger" data-value="counterfeit">Torn / Fake</button>
           </div>
         </div>
 
         <!-- 2. Production date -->
         <div class="row">
           <div class="row-label">
-            <span class="name">Fecha de Producción</span>
-            <span class="hint">1ra: 425-429 · 2da: 432-438</span>
+            <span class="name">Production Date</span>
+            <span class="hint">1st: 425-429 · 2nd: 432-438</span>
           </div>
           <div class="date-controls">
             <div class="numfield" data-field="year">
-              <button class="numfield-btn" data-dir="-1" aria-label="Año menor">−</button>
+              <button class="numfield-btn" data-dir="-1" aria-label="Year down">−</button>
               <input class="numfield-input" type="number" inputmode="numeric" value="433" min="420" max="445" />
-              <button class="numfield-btn" data-dir="1" aria-label="Año mayor">+</button>
+              <button class="numfield-btn" data-dir="1" aria-label="Year up">+</button>
             </div>
             <div class="stepper" data-field="month">
-              <button class="stepper-btn" data-dir="-1" aria-label="Mes anterior">‹</button>
+              <button class="stepper-btn" data-dir="-1" aria-label="Previous month">‹</button>
               <span class="stepper-value" id="monthValue">JUN</span>
-              <button class="stepper-btn" data-dir="1" aria-label="Mes siguiente">›</button>
+              <button class="stepper-btn" data-dir="1" aria-label="Next month">›</button>
             </div>
-            <button class="chip-mini" data-action="dateInvalid">Sin fecha</button>
+            <button class="chip-mini" data-action="dateInvalid">No Date</button>
           </div>
         </div>
 
         <!-- 3. Packing facility -->
         <div class="row">
           <div class="row-label">
-            <span class="name">Facility de Empaque</span>
+            <span class="name">Packing Facility</span>
             <span class="tag" id="facilityTag"></span>
           </div>
           <div class="date-controls">
             <div class="numfield" data-field="facility">
-              <button class="numfield-btn" data-dir="-1" aria-label="Facility menor">−</button>
+              <button class="numfield-btn" data-dir="-1" aria-label="Facility down">−</button>
               <input class="numfield-input" type="number" inputmode="numeric" value="1" min="1" max="35" />
-              <button class="numfield-btn" data-dir="1" aria-label="Facility mayor">+</button>
+              <button class="numfield-btn" data-dir="1" aria-label="Facility up">+</button>
             </div>
-            <button class="chip-mini" data-action="facilityInvalid">Sin número</button>
+            <button class="chip-mini" data-action="facilityInvalid">No Number</button>
           </div>
         </div>
 
         <!-- 4. Deluxe edition -->
         <div class="row">
           <div class="row-label">
-            <span class="name">Edición Deluxe</span>
+            <span class="name">Deluxe Edition</span>
           </div>
           <div class="deluxe-controls">
             <div class="switch" data-group="sesame">
-              <button class="switch-opt" data-value="no" data-active="true">Sin sésamo</button>
-              <button class="switch-opt" data-value="yes">Pan sésamo</button>
+              <button class="switch-opt" data-value="no" data-active="true">No Sesame</button>
+              <button class="switch-opt" data-value="yes">Sesame Bun</button>
             </div>
             <div class="switch" data-group="pickles">
-              <button class="switch-opt" data-value="no" data-active="true">Sin extra</button>
-              <button class="switch-opt" data-value="yes">Pepinillos extra</button>
+              <button class="switch-opt" data-value="no" data-active="true">No Extra</button>
+              <button class="switch-opt" data-value="yes">Extra Pickles</button>
             </div>
           </div>
         </div>
@@ -92,34 +92,34 @@
         <!-- 5. Double meat patty -->
         <div class="row">
           <div class="row-label">
-            <span class="name">Doble Carne</span>
+            <span class="name">Double Meat Patty</span>
           </div>
           <div class="switch" data-group="doublePatty">
-            <button class="switch-opt" data-value="no" data-active="true">Una capa</button>
-            <button class="switch-opt" data-value="yes">Doble capa</button>
+            <button class="switch-opt" data-value="no" data-active="true">Single Patty</button>
+            <button class="switch-opt" data-value="yes">Double Patty</button>
           </div>
         </div>
 
         <!-- 6. Davre logo -->
         <div class="row">
           <div class="row-label">
-            <span class="name">Logo Davre</span>
+            <span class="name">Davre Logo</span>
           </div>
           <div class="switch" data-group="davreLogo">
-            <button class="switch-opt" data-value="genuine" data-active="true">Genuino</button>
-            <button class="switch-opt switch-danger" data-value="incorrect">Falta / Incorrecto</button>
+            <button class="switch-opt" data-value="genuine" data-active="true">Genuine</button>
+            <button class="switch-opt switch-danger" data-value="incorrect">Missing / Incorrect</button>
           </div>
         </div>
 
         <!-- 7. Ribwich sticker -->
         <div class="row">
           <div class="row-label">
-            <span class="name">Sticker Ribwich</span>
-            <span class="hint" id="stickerHint">Elige la fecha primero</span>
+            <span class="name">Ribwich Sticker</span>
+            <span class="hint" id="stickerHint">Pick a date first</span>
           </div>
           <div class="switch" data-group="sticker">
-            <button class="switch-opt" data-value="absent" data-active="true">Ausente</button>
-            <button class="switch-opt" data-value="present">Presente</button>
+            <button class="switch-opt" data-value="absent" data-active="true">Absent</button>
+            <button class="switch-opt" data-value="present">Present</button>
           </div>
         </div>
 
@@ -133,10 +133,10 @@
           <h2>STATION TRADE COMMISSION</h2>
         </div>
 
-        <div class="receipt-status" id="receiptStatus">Esperando datos</div>
+        <div class="receipt-status" id="receiptStatus">Awaiting Inspection</div>
 
         <div class="receipt-total-wrap">
-          <span class="receipt-total-label">Valor Total</span>
+          <span class="receipt-total-label">Total Value</span>
           <div class="receipt-total" id="receiptTotal">--</div>
         </div>
 

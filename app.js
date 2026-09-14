@@ -27,7 +27,7 @@ const FACILITY_MIN = 1;
 const FACILITY_MAX = 35;
 
 // Used only to label the month stepper (Jan = index 0).
-const MONTH_LABELS = ['JAN', 'FEB', 'MAR', 'ABR', 'MAY', 'JUN', 'JUL', 'AGO', 'SEP', 'OCT', 'NOV', 'DIC'];
+const MONTH_LABELS = ['JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC'];
 
 // ---- Application state -----------------------------------------------------
 // Single source of truth for everything the user has set so far.
@@ -182,21 +182,21 @@ function compute() {
 
   // --- Rule 1: packaging ---
   if (state.packaging === 'counterfeit') {
-    reasons.push('Empaque roto, faltante o falso');
+    reasons.push('Packaging torn, missing or counterfeit');
   }
 
   // --- Rule 2: production date ---
   let run = null;
   if (state.dateInvalid) {
-    reasons.push('Fecha de producción faltante o ilegible');
+    reasons.push('Production date missing or illegible');
   } else {
     run = getRun(state.year);
-    if (!run) reasons.push('Fecha de producción fuera de los lotes conocidos');
+    if (!run) reasons.push('Production date outside known production runs');
   }
 
   // --- Rule 3: packing facility ---
   if (state.facilityInvalid) {
-    reasons.push('Número de facility faltante o ilegible');
+    reasons.push('Facility number missing or illegible');
   }
   // (No range check needed: the field is clamped to 1-35 by construction.)
 
@@ -208,22 +208,22 @@ function compute() {
   const isDeluxe = hasSesame && hasPickles;
   const isPartialDeluxe = hasSesame !== hasPickles;
   if (isPartialDeluxe) {
-    reasons.push('Edición Deluxe incompleta (necesita pan sésamo Y pepinillos extra)');
+    reasons.push('Deluxe Edition incomplete (needs sesame bun AND extra pickles)');
   }
 
   // --- Rule 6: Davre logo ---
   if (state.davreLogo === 'incorrect') {
-    reasons.push('Logo Davre faltante o incorrecto');
+    reasons.push('Davre Logo missing or incorrect');
   }
 
   // --- Rule 7: Ribwich sticker ---
   // Only checkable once we know which run the item belongs to: 1st run
   // genuine items never have the sticker, 2nd run genuine items always do.
   if (run === 1 && state.sticker === 'present') {
-    reasons.push('Sticker Ribwich presente en un ítem del 1er lote (debería estar ausente)');
+    reasons.push('Ribwich sticker present on a 1st run item (should be absent)');
   }
   if (run === 2 && state.sticker === 'absent') {
-    reasons.push('Sticker Ribwich ausente en un ítem del 2do lote');
+    reasons.push('Ribwich sticker missing on a 2nd run item');
   }
 
   // Keep the on-screen hint and the facility quality tag in sync live.
@@ -238,18 +238,18 @@ function compute() {
       counterfeit: true,
       total: COUNTERFEIT_VALUE,
       reasons,
-      breakdown: [{ label: 'Ribwich falso — valor fijo', amount: COUNTERFEIT_VALUE }],
+      breakdown: [{ label: 'Counterfeit Ribwich — flat value', amount: COUNTERFEIT_VALUE }],
     };
   }
 
   // --- Genuine item: add up every applicable bonus/penalty on top of base ---
-  const breakdown = [{ label: 'Valor Base', amount: BASE_VALUE }];
+  const breakdown = [{ label: 'Base Value', amount: BASE_VALUE }];
   let total = BASE_VALUE;
 
   // 1st production run used better material.
   if (run === 1) {
     total += 80;
-    breakdown.push({ label: '1er Lote de Producción', amount: 80 });
+    breakdown.push({ label: '1st Production Run material', amount: 80 });
   }
 
   // The very first month ever produced (01/425) and the very last (12/438)
@@ -258,27 +258,27 @@ function compute() {
   const isLastEverMonth = state.year === RUN_2.maxYear && state.month === 12;
   if (isFirstEverMonth || isLastEverMonth) {
     total += 50;
-    breakdown.push({ label: 'Lote histórico (primer/último mes)', amount: 50 });
+    breakdown.push({ label: 'Historic first/last batch', amount: 50 });
   }
 
   // Facility quality modifier — a facility can be high quality, low quality,
   // or neither (no modifier).
   if (HIGH_QUALITY_FACILITIES.includes(state.facility)) {
     total += 50;
-    breakdown.push({ label: `Facility de alta calidad #${String(state.facility).padStart(2, '0')}`, amount: 50 });
+    breakdown.push({ label: `High quality facility #${String(state.facility).padStart(2, '0')}`, amount: 50 });
   } else if (LOW_QUALITY_FACILITIES.includes(state.facility)) {
     total -= 50;
-    breakdown.push({ label: `Facility de baja calidad #${String(state.facility).padStart(2, '0')}`, amount: -50 });
+    breakdown.push({ label: `Low quality facility #${String(state.facility).padStart(2, '0')}`, amount: -50 });
   }
 
   if (isDeluxe) {
     total += 300;
-    breakdown.push({ label: 'Edición Deluxe', amount: 300 });
+    breakdown.push({ label: 'Deluxe Edition', amount: 300 });
   }
 
   if (state.doublePatty === 'yes') {
     total += 800;
-    breakdown.push({ label: 'Doble Carne', amount: 800 });
+    breakdown.push({ label: 'Double Meat Patty', amount: 800 });
   }
 
   // Safety net: the guide guarantees a genuine Ribwich is never worth less
@@ -286,7 +286,7 @@ function compute() {
   // above that (150 base - 50 low quality facility = 100), but we keep this
   // check in case the rules ever change.
   if (total < MIN_VALUE) {
-    breakdown.push({ label: 'Piso de valor mínimo aplicado', amount: MIN_VALUE - total });
+    breakdown.push({ label: 'Minimum value floor applied', amount: MIN_VALUE - total });
     total = MIN_VALUE;
   }
 
@@ -297,11 +297,11 @@ function compute() {
 // answer would actually be genuine, based on the currently selected date.
 function updateStickerHint(run) {
   if (run === 1) {
-    stickerHint.textContent = '1er lote genuino: SIN sticker';
+    stickerHint.textContent = '1st run genuine: NO sticker';
   } else if (run === 2) {
-    stickerHint.textContent = '2do lote genuino: CON sticker';
+    stickerHint.textContent = '2nd run genuine: HAS sticker';
   } else {
-    stickerHint.textContent = 'Elige la fecha primero';
+    stickerHint.textContent = 'Pick a date first';
   }
 }
 
@@ -314,10 +314,10 @@ function updateFacilityTag() {
     return;
   }
   if (HIGH_QUALITY_FACILITIES.includes(state.facility)) {
-    facilityTagEl.textContent = 'ALTA CALIDAD +50';
+    facilityTagEl.textContent = 'HIGH QUALITY +50';
     facilityTagEl.className = 'tag high';
   } else if (LOW_QUALITY_FACILITIES.includes(state.facility)) {
-    facilityTagEl.textContent = 'BAJA CALIDAD -50';
+    facilityTagEl.textContent = 'LOW QUALITY -50';
     facilityTagEl.className = 'tag low';
   } else {
     facilityTagEl.textContent = '';
@@ -343,7 +343,7 @@ function renderResult(result) {
       breakdownEl.appendChild(li);
     });
     const li = document.createElement('li');
-    li.innerHTML = `<span>Valor fijo por falsificación</span><span class="amount">${COUNTERFEIT_VALUE} cr</span>`;
+    li.innerHTML = `<span>Flat counterfeit value</span><span class="amount">${COUNTERFEIT_VALUE} cr</span>`;
     breakdownEl.appendChild(li);
   } else {
     result.breakdown.forEach((item, i) => {
@@ -359,7 +359,7 @@ function renderResult(result) {
   animateTotal(result.total);
   totalEl.classList.toggle('counterfeit', !!result.counterfeit);
 
-  statusEl.textContent = result.counterfeit ? 'FALSIFICADO' : 'RIBWICH GENUINO';
+  statusEl.textContent = result.counterfeit ? 'COUNTERFEIT' : 'GENUINE RIBWICH';
   statusEl.className = `receipt-status ${result.counterfeit ? 'counterfeit' : 'genuine'}`;
 
   showStamp(result.counterfeit ? 'counterfeit' : 'genuine');
@@ -387,7 +387,7 @@ function animateTotal(target) {
 // Plays the "GENUINE" / "COUNTERFEIT" rubber-stamp animation over the receipt,
 // echoing the Station Trade Commission stamp graphic from the in-game guide.
 function showStamp(kind) {
-  stampText.textContent = kind === 'genuine' ? 'GENUINE' : 'FALSO';
+  stampText.textContent = kind === 'genuine' ? 'GENUINE' : 'COUNTERFEIT';
   stampText.className = `stamp ${kind}`;
   stampOverlay.classList.remove('show');
   // Reading offsetWidth forces the browser to apply the class removal above
