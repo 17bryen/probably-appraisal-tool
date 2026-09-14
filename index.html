@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Probably Stolen Sheeter</title>
+  <meta name="description" content="Appraisal Sheet for Ribwich Sandwiches" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="scanlines" aria-hidden="true"></div>
+
+  <header class="app-header">
+    <div class="title-block">
+      <h1 class="glitch" data-text="PROBABLY STOLEN SHEETER">PROBABLY STOLEN SHEETER</h1>
+      <p class="subtitle">Appraisal Sheet for Ribwich Sandwiches</p>
+    </div>
+    <button id="resetBtn" class="reset-btn" type="button">RESET</button>
+  </header>
+
+  <main class="layout">
+    <section class="panel conditions" aria-label="Ribwich conditions">
+
+      <!-- 1. Packaging -->
+      <div class="card">
+        <h2 class="card-title"><span class="idx">01</span> Packaging</h2>
+        <div class="choice-row" data-group="packaging">
+          <button class="chip" data-value="sealed" data-active="true">Sealed &amp; Genuine</button>
+          <button class="chip chip-danger" data-value="counterfeit">Missing / Torn / Counterfeit</button>
+        </div>
+      </div>
+
+      <!-- 2. Production Date -->
+      <div class="card">
+        <h2 class="card-title"><span class="idx">02</span> Production Date</h2>
+        <div class="subgroup">
+          <span class="subgroup-label">Year</span>
+          <div class="grid grid-year" data-group="year"></div>
+        </div>
+        <div class="subgroup">
+          <span class="subgroup-label">Month</span>
+          <div class="grid grid-month" data-group="month"></div>
+        </div>
+        <div class="choice-row">
+          <button class="chip chip-danger chip-full" data-action="dateInvalid">Date Missing / Invalid</button>
+        </div>
+      </div>
+
+      <!-- 3. Packing Facility -->
+      <div class="card">
+        <h2 class="card-title"><span class="idx">03</span> Packing Facility</h2>
+        <div class="grid grid-facility" data-group="facility"></div>
+        <div class="choice-row">
+          <button class="chip chip-danger chip-full" data-action="facilityInvalid">Facility Number Missing / Invalid</button>
+        </div>
+        <div class="legend">
+          <span class="legend-item legend-high">High Quality</span>
+          <span class="legend-item legend-low">Low Quality</span>
+        </div>
+      </div>
+
+      <!-- 4. Deluxe Edition -->
+      <div class="card">
+        <h2 class="card-title"><span class="idx">04</span> Deluxe Edition</h2>
+        <div class="choice-row" data-group="sesame">
+          <button class="chip" data-value="no" data-active="true">No Sesame Bun</button>
+          <button class="chip" data-value="yes">Sesame Bun</button>
+        </div>
+        <div class="choice-row" data-group="pickles">
+          <button class="chip" data-value="no" data-active="true">No Extra Pickles</button>
+          <button class="chip" data-value="yes">Extra Pickles</button>
+        </div>
+      </div>
+
+      <!-- 5. Double Meat Patty -->
+      <div class="card">
+        <h2 class="card-title"><span class="idx">05</span> Double Meat Patty</h2>
+        <div class="choice-row" data-group="doublePatty">
+          <button class="chip" data-value="no" data-active="true">Single Patty</button>
+          <button class="chip" data-value="yes">Double Patty</button>
+        </div>
+      </div>
+
+      <!-- 6. Davre Logo -->
+      <div class="card">
+        <h2 class="card-title"><span class="idx">06</span> Davre Logo</h2>
+        <div class="choice-row" data-group="davreLogo">
+          <button class="chip" data-value="genuine" data-active="true">Genuine Logo</button>
+          <button class="chip chip-danger" data-value="incorrect">Missing / Incorrect</button>
+        </div>
+      </div>
+
+      <!-- 7. Ribwich Logo / Sticker -->
+      <div class="card">
+        <h2 class="card-title"><span class="idx">07</span> Ribwich Sticker</h2>
+        <div class="choice-row" data-group="sticker">
+          <button class="chip" data-value="absent" data-active="true">Sticker Absent</button>
+          <button class="chip" data-value="present">Sticker Present</button>
+        </div>
+        <p class="hint" id="stickerHint">Select a production date to know which state is genuine.</p>
+      </div>
+
+    </section>
+
+    <aside class="panel receipt-panel" aria-label="Appraisal result">
+      <div class="receipt">
+        <div class="receipt-header">
+          <span class="stamp-icon" id="stampIcon">◎</span>
+          <h2>STATION TRADE COMMISSION</h2>
+          <p class="receipt-sub">Appraisal Receipt</p>
+        </div>
+
+        <div class="receipt-status" id="receiptStatus">Awaiting Inspection</div>
+
+        <div class="receipt-total-wrap">
+          <span class="receipt-total-label">Total Value</span>
+          <div class="receipt-total" id="receiptTotal">--</div>
+        </div>
+
+        <ul class="breakdown" id="breakdown"></ul>
+
+        <div class="stamp-overlay" id="stampOverlay">
+          <div class="stamp" id="stampText">GENUINE</div>
+        </div>
+      </div>
+    </aside>
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>

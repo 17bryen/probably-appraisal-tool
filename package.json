@@ -1,0 +1,12 @@
+{
+  "name": "probably-stolen-sheeter",
+  "version": "0.1.0",
+  "description": "Appraisal Sheet for Ribwich Sandwiches",
+  "main": "index.html",
+  "scripts": {
+    "start": "python -m http.server 8080"
+  },
+  "author": "halcon.dev",
+  "license": "UNLICENSED",
+  "private": true
+}
