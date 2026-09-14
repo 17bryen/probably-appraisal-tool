@@ -1,22 +1,22 @@
-/* ===== Retrowave theme tokens ===== */
+/* ===== "Amphibian" palette + glass theme tokens ===== */
 :root {
-  --bg-void: #0a0716;
-  --bg-panel: #150f2b;
-  --bg-card: #1a1333;
-  --grid-line: rgba(255, 60, 172, 0.06);
+  --amp-1: #3e54d3; /* indigo */
+  --amp-2: #4f80e2; /* blue */
+  --amp-3: #15cdca; /* teal */
+  --amp-4: #4fe0b6; /* mint */
 
-  --neon-cyan: #4deaff;
-  --neon-cyan-dim: rgba(77, 234, 255, 0.15);
-  --neon-magenta: #ff3ca8;
-  --neon-magenta-dim: rgba(255, 60, 168, 0.15);
-  --neon-purple: #a566ff;
-  --neon-green: #4dff9e;
-  --neon-red: #ff4d6d;
+  --danger: #ff6b81; /* soft rose — not part of the palette, kept muted to blend in */
+  --warn: #ffb454; /* soft amber, same reasoning */
 
-  --text-main: #f5f1ff;
-  --text-dim: #a89fc7;
+  --glass-bg: rgba(255, 255, 255, 0.09);
+  --glass-bg-strong: rgba(255, 255, 255, 0.15);
+  --glass-border: rgba(255, 255, 255, 0.22);
+  --glass-blur: 22px;
 
-  --radius: 10px;
+  --text-main: #f7f8fc;
+  --text-dim: rgba(247, 248, 252, 0.62);
+
+  --radius: 16px;
   --ease: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
@@ -26,51 +26,31 @@ html, body {
   margin: 0;
   padding: 0;
   height: 100%;
-  background: var(--bg-void);
   color: var(--text-main);
-  font-family: 'Courier New', ui-monospace, 'Consolas', monospace;
+  font-family: 'Inter', 'Segoe UI', ui-sans-serif, system-ui, sans-serif;
 }
 
-/* Lock the whole app to the viewport height so nothing needs to scroll on
-   a normal desktop window. Small windows still get a safety scrollbar
-   (see the @media rule near the bottom) instead of clipping content. */
+/* The in-game screenshot sits fixed behind everything; every panel then
+   blurs it with backdrop-filter to get the frosted-glass look. */
 body {
   height: 100vh;
   overflow: hidden;
   display: flex;
   flex-direction: column;
-  background:
-    radial-gradient(circle at 15% -10%, rgba(255, 60, 168, 0.16), transparent 45%),
-    radial-gradient(circle at 85% 0%, rgba(77, 234, 255, 0.12), transparent 40%),
-    linear-gradient(180deg, #0a0716 0%, #0d0a1f 100%);
   position: relative;
+  background: #101018 url('background.jpg') center / cover no-repeat fixed;
 }
 
-body::before {
-  content: "";
+/* Darkens & tints the screenshot slightly so glass text stays legible,
+   without hiding the artwork. */
+.bg-scrim {
   position: fixed;
   inset: 0;
-  background-image:
-    linear-gradient(var(--grid-line) 1px, transparent 1px),
-    linear-gradient(90deg, var(--grid-line) 1px, transparent 1px);
-  background-size: 42px 42px;
-  pointer-events: none;
   z-index: 0;
-}
-
-.scanlines {
-  position: fixed;
-  inset: 0;
-  z-index: 50;
   pointer-events: none;
-  background: repeating-linear-gradient(
-    to bottom,
-    rgba(0, 0, 0, 0) 0px,
-    rgba(0, 0, 0, 0) 2px,
-    rgba(0, 0, 0, 0.05) 3px
-  );
-  mix-blend-mode: overlay;
-  opacity: 0.4;
+  background:
+    linear-gradient(180deg, rgba(10, 10, 22, 0.55), rgba(10, 10, 22, 0.72)),
+    linear-gradient(135deg, rgba(62, 84, 211, 0.18), rgba(21, 205, 202, 0.12));
 }
 
 /* ===== Header ===== */
@@ -81,72 +61,79 @@ body::before {
   align-items: center;
   justify-content: space-between;
   gap: 16px;
-  padding: 16px clamp(16px, 3vw, 36px) 10px;
+  padding: 20px clamp(16px, 3vw, 36px) 12px;
   flex: 0 0 auto;
 }
 
 .title-block h1 {
   margin: 0;
-  font-size: clamp(16px, 2.1vw, 24px);
-  letter-spacing: 2.5px;
-  color: var(--neon-cyan);
-  text-shadow: 0 0 6px var(--neon-cyan), 0 0 18px rgba(77, 234, 255, 0.4);
+  font-family: 'Poppins', 'Inter', sans-serif;
+  font-size: clamp(16px, 2.1vw, 23px);
+  font-weight: 600;
+  letter-spacing: 0.5px;
+  color: var(--text-main);
 }
 
 .subtitle {
   margin: 3px 0 0;
   color: var(--text-dim);
-  font-size: 11.5px;
-  letter-spacing: 0.5px;
+  font-size: 12px;
+  letter-spacing: 0.2px;
 }
 
 .reset-btn {
-  background: transparent;
-  border: 1px solid var(--neon-magenta);
-  color: var(--neon-magenta);
-  padding: 8px 16px;
-  border-radius: var(--radius);
+  background: var(--glass-bg);
+  backdrop-filter: blur(var(--glass-blur));
+  -webkit-backdrop-filter: blur(var(--glass-blur));
+  border: 1px solid var(--glass-border);
+  color: var(--text-main);
+  padding: 9px 18px;
+  border-radius: 999px;
   font-family: inherit;
-  font-size: 11px;
-  letter-spacing: 1.5px;
+  font-size: 11.5px;
+  font-weight: 600;
+  letter-spacing: 1px;
   cursor: pointer;
   transition: all 0.2s var(--ease);
   flex: 0 0 auto;
 }
 .reset-btn:hover {
-  background: var(--neon-magenta-dim);
-  box-shadow: 0 0 14px rgba(255, 60, 168, 0.4);
+  background: var(--glass-bg-strong);
+  border-color: rgba(255, 255, 255, 0.35);
 }
 
-/* ===== Sheet tabs: switch which appraisal guide is active ===== */
+/* ===== Sheet tabs ===== */
 .sheet-tabs {
   position: relative;
   z-index: 1;
   flex: 0 0 auto;
   display: flex;
   gap: 8px;
-  padding: 0 clamp(16px, 3vw, 36px) 12px;
+  padding: 0 clamp(16px, 3vw, 36px) 14px;
 }
 
 .tab-btn {
-  font-family: inherit;
-  font-size: 12px;
-  letter-spacing: 1px;
+  font-family: 'Poppins', inherit;
+  font-size: 12.5px;
+  font-weight: 500;
+  letter-spacing: 0.3px;
   color: var(--text-dim);
-  background: rgba(255, 255, 255, 0.03);
-  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: var(--glass-bg);
+  backdrop-filter: blur(var(--glass-blur));
+  -webkit-backdrop-filter: blur(var(--glass-blur));
+  border: 1px solid var(--glass-border);
   border-radius: 999px;
-  padding: 9px 18px;
+  padding: 10px 20px;
   cursor: pointer;
   transition: all 0.2s var(--ease);
 }
-.tab-btn:hover { color: var(--text-main); border-color: var(--neon-purple); }
+.tab-btn:hover { color: var(--text-main); border-color: rgba(255, 255, 255, 0.4); }
 .tab-btn[data-active="true"] {
-  color: var(--bg-void);
-  background: var(--neon-purple);
-  border-color: var(--neon-purple);
-  box-shadow: 0 0 14px rgba(165, 102, 255, 0.5);
-  font-weight: bold;
+  color: #fff;
+  background: linear-gradient(135deg, var(--amp-1), var(--amp-2));
+  border-color: transparent;
+  box-shadow: 0 6px 18px rgba(62, 84, 211, 0.35);
+  font-weight: 600;
 }
 
 /* Force the inactive sheet card fully out of flow — without this the
@@ -163,21 +150,24 @@ body::before {
   display: grid;
   grid-template-columns: minmax(0, 1.5fr) minmax(280px, 1fr);
   gap: 16px;
-  padding: 0 clamp(16px, 3vw, 36px) 16px;
+  padding: 0 clamp(16px, 3vw, 36px) 20px;
 }
 
 .panel { min-height: 0; min-width: 0; }
 
-/* ===== Single condensed card holding every condition row ===== */
+/* ===== Glass card holding every condition row ===== */
 .conditions-card {
   height: 100%;
   display: flex;
   flex-direction: column;
   justify-content: space-evenly;
-  background: linear-gradient(180deg, var(--bg-card), var(--bg-panel));
-  border: 1px solid rgba(165, 102, 255, 0.25);
+  background: var(--glass-bg);
+  backdrop-filter: blur(var(--glass-blur)) saturate(140%);
+  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(140%);
+  border: 1px solid var(--glass-border);
   border-radius: var(--radius);
-  padding: 6px 20px;
+  padding: 6px 22px;
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.25);
 }
 
 .row {
@@ -185,8 +175,8 @@ body::before {
   align-items: center;
   justify-content: space-between;
   gap: 14px;
-  padding: 8px 0;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+  padding: 10px 0;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
   flex-wrap: wrap;
 }
 .row:last-child { border-bottom: none; }
@@ -198,11 +188,11 @@ body::before {
   min-width: 150px;
 }
 .row-label .name {
+  font-family: 'Poppins', inherit;
   font-size: 13px;
-  letter-spacing: 0.5px;
+  letter-spacing: 0.2px;
   color: var(--text-main);
-  text-transform: uppercase;
-  font-weight: bold;
+  font-weight: 600;
 }
 .row-label .hint {
   font-size: 10.5px;
@@ -210,18 +200,18 @@ body::before {
 }
 .row-label .tag {
   font-size: 10.5px;
-  font-weight: bold;
-  letter-spacing: 0.5px;
+  font-weight: 600;
+  letter-spacing: 0.3px;
   min-height: 13px;
 }
-.row-label .tag.high { color: var(--neon-green); }
-.row-label .tag.low { color: var(--neon-red); }
+.row-label .tag.high { color: var(--amp-4); }
+.row-label .tag.low { color: var(--danger); }
 
-/* ===== Two-option switch (pill toggle) ===== */
+/* ===== Two/three/four-option switch (pill toggle) ===== */
 .switch {
   display: flex;
-  background: rgba(255, 255, 255, 0.04);
-  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.16);
   border-radius: 999px;
   padding: 3px;
   gap: 2px;
@@ -229,7 +219,8 @@ body::before {
 .switch-opt {
   font-family: inherit;
   font-size: 11.5px;
-  letter-spacing: 0.3px;
+  font-weight: 500;
+  letter-spacing: 0.2px;
   color: var(--text-dim);
   background: transparent;
   border: none;
@@ -241,18 +232,18 @@ body::before {
 }
 .switch-opt:hover { color: var(--text-main); }
 .switch-opt[data-active="true"] {
-  color: var(--bg-void);
-  background: var(--neon-cyan);
-  box-shadow: 0 0 12px rgba(77, 234, 255, 0.5);
-  font-weight: bold;
+  color: #fff;
+  background: linear-gradient(135deg, var(--amp-2), var(--amp-3));
+  box-shadow: 0 4px 14px rgba(21, 205, 202, 0.35);
+  font-weight: 600;
 }
 .switch-opt.switch-danger[data-active="true"] {
-  background: var(--neon-red);
-  box-shadow: 0 0 12px rgba(255, 77, 109, 0.5);
+  background: var(--danger);
+  box-shadow: 0 4px 14px rgba(255, 107, 129, 0.4);
 }
 .switch-opt.switch-warn[data-active="true"] {
-  background: #ffb84d;
-  box-shadow: 0 0 12px rgba(255, 184, 77, 0.5);
+  background: var(--warn);
+  box-shadow: 0 4px 14px rgba(255, 180, 84, 0.4);
 }
 
 .deluxe-controls {
@@ -272,9 +263,9 @@ body::before {
 .numfield {
   display: flex;
   align-items: center;
-  background: rgba(255, 255, 255, 0.04);
-  border: 1px solid rgba(255, 255, 255, 0.14);
-  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  border-radius: 10px;
   overflow: hidden;
 }
 .numfield-btn {
@@ -288,18 +279,18 @@ body::before {
   cursor: pointer;
   transition: background 0.15s var(--ease), color 0.15s var(--ease);
 }
-.numfield-btn:hover { color: var(--neon-cyan); background: rgba(77, 234, 255, 0.08); }
+.numfield-btn:hover { color: var(--text-main); background: rgba(255, 255, 255, 0.1); }
 .numfield-input {
   width: 46px;
   text-align: center;
   font-family: inherit;
   font-size: 13px;
-  font-weight: bold;
+  font-weight: 600;
   color: var(--text-main);
   background: transparent;
   border: none;
-  border-left: 1px solid rgba(255, 255, 255, 0.1);
-  border-right: 1px solid rgba(255, 255, 255, 0.1);
+  border-left: 1px solid rgba(255, 255, 255, 0.14);
+  border-right: 1px solid rgba(255, 255, 255, 0.14);
   height: 32px;
   -moz-appearance: textfield;
 }
@@ -308,15 +299,15 @@ body::before {
   -webkit-appearance: none;
   margin: 0;
 }
-.numfield-input:focus { outline: none; color: var(--neon-cyan); }
+.numfield-input:focus { outline: none; color: var(--amp-4); }
 
 /* ===== Month stepper (click only, 12 fixed values) ===== */
 .stepper {
   display: flex;
   align-items: center;
-  background: rgba(255, 255, 255, 0.04);
-  border: 1px solid rgba(255, 255, 255, 0.14);
-  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  border-radius: 10px;
   overflow: hidden;
 }
 .stepper-btn {
@@ -330,38 +321,39 @@ body::before {
   cursor: pointer;
   transition: background 0.15s var(--ease), color 0.15s var(--ease);
 }
-.stepper-btn:hover { color: var(--neon-cyan); background: rgba(77, 234, 255, 0.08); }
+.stepper-btn:hover { color: var(--text-main); background: rgba(255, 255, 255, 0.1); }
 .stepper-value {
   width: 40px;
   text-align: center;
   font-size: 12.5px;
-  font-weight: bold;
+  font-weight: 600;
   color: var(--text-main);
-  border-left: 1px solid rgba(255, 255, 255, 0.1);
-  border-right: 1px solid rgba(255, 255, 255, 0.1);
+  border-left: 1px solid rgba(255, 255, 255, 0.14);
+  border-right: 1px solid rgba(255, 255, 255, 0.14);
 }
 
 /* ===== Small override chip (marks a field explicitly missing/invalid) ===== */
 .chip-mini {
   font-family: inherit;
   font-size: 10.5px;
-  letter-spacing: 0.3px;
+  font-weight: 500;
+  letter-spacing: 0.2px;
   color: var(--text-dim);
-  background: rgba(255, 255, 255, 0.03);
-  border: 1px solid rgba(255, 77, 109, 0.3);
-  border-radius: 7px;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 107, 129, 0.35);
+  border-radius: 8px;
   padding: 8px 10px;
   cursor: pointer;
   transition: all 0.2s var(--ease);
   white-space: nowrap;
 }
-.chip-mini:hover { border-color: var(--neon-red); color: var(--text-main); }
+.chip-mini:hover { border-color: var(--danger); color: var(--text-main); }
 .chip-mini[data-active="true"] {
-  background: var(--neon-red);
-  border-color: var(--neon-red);
+  background: var(--danger);
+  border-color: var(--danger);
   color: #fff;
-  font-weight: bold;
-  box-shadow: 0 0 12px rgba(255, 77, 109, 0.5);
+  font-weight: 600;
+  box-shadow: 0 4px 14px rgba(255, 107, 129, 0.4);
 }
 
 /* ===== Receipt panel ===== */
@@ -372,57 +364,61 @@ body::before {
   height: 100%;
   display: flex;
   flex-direction: column;
-  background: linear-gradient(180deg, #17102f, #0e0a20);
-  border: 1px solid rgba(77, 234, 255, 0.3);
+  background: var(--glass-bg-strong);
+  backdrop-filter: blur(var(--glass-blur)) saturate(140%);
+  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(140%);
+  border: 1px solid var(--glass-border);
   border-radius: var(--radius);
-  padding: 18px 20px;
-  box-shadow: 0 0 40px rgba(77, 234, 255, 0.08), inset 0 0 40px rgba(165, 102, 255, 0.04);
+  padding: 20px 22px;
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
   overflow: hidden;
 }
 
 .receipt-header { text-align: center; margin-bottom: 10px; flex: 0 0 auto; }
 .stamp-icon {
   display: inline-block;
-  font-size: 18px;
-  color: var(--neon-magenta);
-  text-shadow: 0 0 10px var(--neon-magenta);
+  font-size: 16px;
+  color: var(--amp-3);
 }
 .receipt-header h2 {
   margin: 4px 0 0;
-  font-size: 12.5px;
+  font-family: 'Poppins', inherit;
+  font-size: 12px;
+  font-weight: 600;
   letter-spacing: 1.5px;
-  color: var(--neon-cyan);
+  color: var(--text-main);
 }
 
 .receipt-status {
   flex: 0 0 auto;
   text-align: center;
   font-size: 11.5px;
-  letter-spacing: 1.5px;
-  padding: 6px 10px;
-  border-radius: 6px;
-  background: rgba(255, 255, 255, 0.05);
+  font-weight: 600;
+  letter-spacing: 1px;
+  padding: 7px 10px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.08);
   color: var(--text-dim);
-  margin-bottom: 14px;
+  margin-bottom: 16px;
   transition: all 0.3s var(--ease);
 }
 .receipt-status.genuine {
-  color: var(--neon-green);
-  background: rgba(77, 255, 158, 0.08);
-  box-shadow: inset 0 0 0 1px rgba(77, 255, 158, 0.35);
+  color: var(--amp-4);
+  background: rgba(79, 224, 182, 0.12);
+  box-shadow: inset 0 0 0 1px rgba(79, 224, 182, 0.35);
 }
 .receipt-status.counterfeit {
-  color: var(--neon-red);
-  background: rgba(255, 77, 109, 0.08);
-  box-shadow: inset 0 0 0 1px rgba(255, 77, 109, 0.35);
+  color: var(--danger);
+  background: rgba(255, 107, 129, 0.12);
+  box-shadow: inset 0 0 0 1px rgba(255, 107, 129, 0.35);
 }
 
 .receipt-total-wrap {
   flex: 0 0 auto;
   text-align: center;
-  margin-bottom: 14px;
-  padding-bottom: 14px;
-  border-bottom: 1px dashed rgba(255, 255, 255, 0.15);
+  margin-bottom: 16px;
+  padding-bottom: 16px;
+  border-bottom: 1px dashed rgba(255, 255, 255, 0.18);
 }
 .receipt-total-label {
   display: block;
@@ -433,16 +429,21 @@ body::before {
   margin-bottom: 4px;
 }
 .receipt-total {
+  font-family: 'Poppins', inherit;
   font-size: clamp(30px, 4vw, 40px);
-  font-weight: bold;
-  color: var(--neon-cyan);
-  text-shadow: 0 0 18px rgba(77, 234, 255, 0.6);
-  transition: color 0.3s var(--ease), text-shadow 0.3s var(--ease);
+  font-weight: 700;
+  background: linear-gradient(135deg, var(--amp-2), var(--amp-3));
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  transition: all 0.3s var(--ease);
   font-variant-numeric: tabular-nums;
 }
 .receipt-total.counterfeit {
-  color: var(--neon-red);
-  text-shadow: 0 0 18px rgba(255, 77, 109, 0.6);
+  background: none;
+  -webkit-background-clip: initial;
+  background-clip: initial;
+  color: var(--danger);
 }
 
 .breakdown {
@@ -463,16 +464,16 @@ body::before {
   gap: 10px;
   font-size: 12px;
   color: var(--text-dim);
-  padding: 5px 0;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+  padding: 6px 0;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
   animation: lineIn 0.25s var(--ease) both;
 }
 
-.breakdown li.reason { color: var(--neon-red); }
+.breakdown li.reason { color: var(--danger); }
 
-.breakdown li .amount { color: var(--text-main); font-variant-numeric: tabular-nums; white-space: nowrap; }
-.breakdown li .amount.positive { color: var(--neon-green); }
-.breakdown li .amount.negative { color: var(--neon-red); }
+.breakdown li .amount { color: var(--text-main); font-variant-numeric: tabular-nums; white-space: nowrap; font-weight: 600; }
+.breakdown li .amount.positive { color: var(--amp-4); }
+.breakdown li .amount.negative { color: var(--danger); }
 
 .breakdown .placeholder {
   color: var(--text-dim);
@@ -498,32 +499,34 @@ body::before {
   opacity: 0;
 }
 .stamp {
-  border: 4px solid currentColor;
-  border-radius: 10px;
+  border: 3px solid currentColor;
+  border-radius: 12px;
   padding: 8px 22px;
-  font-size: 24px;
-  font-weight: bold;
+  font-family: 'Poppins', inherit;
+  font-size: 22px;
+  font-weight: 700;
   letter-spacing: 3px;
-  transform: rotate(-12deg) scale(1.4);
+  transform: rotate(-10deg) scale(1.4);
   opacity: 0;
+  backdrop-filter: blur(4px);
 }
-.stamp.genuine { color: var(--neon-green); }
-.stamp.counterfeit { color: var(--neon-red); }
+.stamp.genuine { color: var(--amp-4); }
+.stamp.counterfeit { color: var(--danger); }
 
 .stamp-overlay.show .stamp {
   animation: stampSlam 0.45s var(--ease) forwards;
 }
 
 @keyframes stampSlam {
-  0% { opacity: 0; transform: rotate(-12deg) scale(2.2); }
-  60% { opacity: 0.9; transform: rotate(-12deg) scale(1.05); }
-  100% { opacity: 0.85; transform: rotate(-12deg) scale(1); }
+  0% { opacity: 0; transform: rotate(-10deg) scale(2.2); }
+  60% { opacity: 0.9; transform: rotate(-10deg) scale(1.05); }
+  100% { opacity: 0.85; transform: rotate(-10deg) scale(1); }
 }
 
 /* ===== Small-viewport safety net =====
    The layout is designed to fit without scrolling on a normal desktop
-   window. If the window is unusually short, allow the conditions list to
-   scroll internally instead of clipping content off-screen. */
+   window. If the window is unusually short, allow content to scroll
+   internally instead of clipping off-screen. */
 @media (max-height: 640px) {
   body { overflow: auto; height: auto; min-height: 100vh; }
   .layout { min-height: calc(100vh - 70px); }
