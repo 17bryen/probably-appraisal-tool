@@ -84,7 +84,9 @@ const HAND_FEE_RATE = 0.15; // 15% of the appraised value (after the 50cr floor)
 
 let currentSheet = 'ribwich';
 
-const ribwichState = {
+// Frozen so a stray `Object.assign(DEFAULT_..., ...)` bug can never mutate
+// the defaults themselves — Reset always copies from these.
+const DEFAULT_RIBWICH_STATE = Object.freeze({
   packaging: 'sealed', // 'sealed' | 'counterfeit'
   year: 433, // whatever the year field currently shows
   month: 6, // 1-12, whatever the month stepper currently shows
@@ -96,15 +98,18 @@ const ribwichState = {
   doublePatty: 'no', // 'yes' | 'no'
   davreLogo: 'genuine', // 'genuine' | 'incorrect'
   sticker: 'absent', // 'present' | 'absent' — the 2nd-run "Ribwich" sticker
-};
+});
 
-const handState = {
+const DEFAULT_HAND_STATE = Object.freeze({
   material: 'aluminum', // 'aluminum' | 'carbon' | 'gold'
   condition: 'none', // 'none' | 'wears' | 'damages'
   control: 'emg', // 'emg' | 'emgPlus' | 'neural' | 'unspecified'
   armored: 'no', // 'yes' | 'no'
   blade: 'no', // 'yes' | 'no'
-};
+});
+
+const ribwichState = { ...DEFAULT_RIBWICH_STATE };
+const handState = { ...DEFAULT_HAND_STATE };
 
 // ---- DOM references ---------------------------------------------------------
 const subtitleEl = document.getElementById('subtitle');
@@ -234,14 +239,23 @@ facilityInvalidBtn.addEventListener('click', () => {
 // material, condition, control, armored, and blade on the Hand sheet.
 // `groupName` matches the `data-group` attribute in the HTML.
 
+// Marks the button matching `value` as active and every sibling in the same
+// group as inactive. Shared by the click handler below and by Reset, which
+// needs to snap every switch back to its default option programmatically.
+function setSwitchGroup(groupName, value) {
+  const group = document.querySelector(`.switch[data-group="${groupName}"]`);
+  if (!group) return;
+  group.querySelectorAll('.switch-opt').forEach((opt) => {
+    opt.dataset.active = opt.dataset.value === value ? 'true' : 'false';
+  });
+}
+
 function bindSwitch(groupName, onSelect) {
   const group = document.querySelector(`.switch[data-group="${groupName}"]`);
   if (!group) return;
   group.querySelectorAll('.switch-opt').forEach((opt) => {
     opt.addEventListener('click', () => {
-      // Only one option per row can be active at a time.
-      group.querySelectorAll('.switch-opt').forEach((o) => (o.dataset.active = 'false'));
-      opt.dataset.active = 'true';
+      setSwitchGroup(groupName, opt.dataset.value);
       onSelect(opt.dataset.value);
       recalculate();
     });
@@ -264,7 +278,36 @@ bindSwitch('armored', (v) => (handState.armored = v));
 bindSwitch('blade', (v) => (handState.blade = v));
 
 // ---- Reset button ------------------------------------------------------------
-resetBtn.addEventListener('click', () => window.location.reload());
+// Restores both sheets' state to their defaults and resyncs every control on
+// screen to match — no page reload, so the active tab and everything else
+// about the session stays put; only the entered conditions are cleared.
+resetBtn.addEventListener('click', () => {
+  Object.assign(ribwichState, DEFAULT_RIBWICH_STATE);
+  Object.assign(handState, DEFAULT_HAND_STATE);
+
+  // Ribwich sheet controls
+  setSwitchGroup('packaging', ribwichState.packaging);
+  setSwitchGroup('sesame', ribwichState.sesame);
+  setSwitchGroup('pickles', ribwichState.pickles);
+  setSwitchGroup('doublePatty', ribwichState.doublePatty);
+  setSwitchGroup('davreLogo', ribwichState.davreLogo);
+  setSwitchGroup('sticker', ribwichState.sticker);
+  yearInput.value = ribwichState.year;
+  facilityInput.value = ribwichState.facility;
+  monthValueEl.textContent = MONTH_LABELS[ribwichState.month - 1];
+  dateInvalidBtn.dataset.active = 'false';
+  facilityInvalidBtn.dataset.active = 'false';
+
+  // Cybernetic hand sheet controls
+  setSwitchGroup('material', handState.material);
+  setSwitchGroup('condition', handState.condition);
+  setSwitchGroup('control', handState.control);
+  setSwitchGroup('armored', handState.armored);
+  setSwitchGroup('blade', handState.blade);
+
+  lastTotal = null; // animate the total up fresh instead of from whatever was showing
+  recalculate();
+});
 
 // ============================================================
 // RIBWICH appraisal logic
