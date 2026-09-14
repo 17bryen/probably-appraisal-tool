@@ -18,24 +18,27 @@ const RUN_2 = { minYear: 432, maxYear: 438 };
 // Facility numbers with known quality control history (guide, page 2).
 const HIGH_QUALITY_FACILITIES = [1, 2, 5, 8, 21, 34]; // +50 credits
 const LOW_QUALITY_FACILITIES = [7, 15, 18, 26, 31]; // -50 credits
-const TOTAL_FACILITIES = 35; // Facility numbers outside 1-35 don't exist.
 
-// Used only to label the month grid buttons (Jan = index 0).
-const MONTH_LABELS = ['JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC'];
+// Bounds the year number field accepts (a bit wider than the valid runs so
+// the user can type an obviously-wrong printed year and see it flagged).
+const YEAR_MIN = 420;
+const YEAR_MAX = 445;
+const FACILITY_MIN = 1;
+const FACILITY_MAX = 35;
+
+// Used only to label the month stepper (Jan = index 0).
+const MONTH_LABELS = ['JAN', 'FEB', 'MAR', 'ABR', 'MAY', 'JUN', 'JUL', 'AGO', 'SEP', 'OCT', 'NOV', 'DIC'];
 
 // ---- Application state -----------------------------------------------------
-// This object is the single source of truth for everything the user has
-// clicked so far. `recalculate()` reads it fresh every time something changes.
-// Fields default to the most common "genuine" answer, except year/month/
-// facility, which start empty so the user is forced to actively pick them
-// (an un-set date/facility just shows a placeholder instead of a price).
+// Single source of truth for everything the user has set so far.
+// `recalculate()` reads it fresh every time something changes.
 const state = {
   packaging: 'sealed', // 'sealed' | 'counterfeit'
-  year: null, // e.g. 433
-  month: null, // 1-12
-  dateInvalid: false, // true = user explicitly marked the date as missing/invalid
-  facility: null, // 1-35
-  facilityInvalid: false, // true = user explicitly marked the facility as missing/invalid
+  year: 433, // whatever the year field currently shows
+  month: 6, // 1-12, whatever the month stepper currently shows
+  dateInvalid: false, // true = user explicitly marked the date as missing/illegible
+  facility: 1, // whatever the facility field currently shows
+  facilityInvalid: false, // true = user explicitly marked the facility as missing/illegible
   sesame: 'no', // 'yes' | 'no' — sesame bun present
   pickles: 'no', // 'yes' | 'no' — extra pickles present
   doublePatty: 'no', // 'yes' | 'no'
@@ -44,11 +47,10 @@ const state = {
 };
 
 // ---- DOM references ---------------------------------------------------------
-// Grabbed once at startup so every handler below can reuse them instead of
-// re-querying the DOM on every click.
-const yearGrid = document.querySelector('.grid-year');
-const monthGrid = document.querySelector('.grid-month');
-const facilityGrid = document.querySelector('.grid-facility');
+const yearInput = document.querySelector('.numfield[data-field="year"] .numfield-input');
+const facilityInput = document.querySelector('.numfield[data-field="facility"] .numfield-input');
+const monthValueEl = document.getElementById('monthValue');
+const facilityTagEl = document.getElementById('facilityTag');
 const breakdownEl = document.getElementById('breakdown');
 const totalEl = document.getElementById('receiptTotal');
 const statusEl = document.getElementById('receiptStatus');
@@ -56,143 +58,110 @@ const stampOverlay = document.getElementById('stampOverlay');
 const stampText = document.getElementById('stampText');
 const stickerHint = document.getElementById('stickerHint');
 const resetBtn = document.getElementById('resetBtn');
+const dateInvalidBtn = document.querySelector('[data-action="dateInvalid"]');
+const facilityInvalidBtn = document.querySelector('[data-action="facilityInvalid"]');
 
-// ---- Build the dynamic grids (year / month / facility) ---------------------
-// These grids have too many buttons to hand-write in HTML, so we generate
-// them once on load and attach a click handler to each one.
-
-function buildYearGrid() {
-  // Only years that fall inside a real production run are offered — there is
-  // no point letting the user pick an obviously-invalid year like 430.
-  const years = [];
-  for (let y = RUN_1.minYear; y <= RUN_1.maxYear; y++) years.push(y);
-  for (let y = RUN_2.minYear; y <= RUN_2.maxYear; y++) years.push(y);
-
-  years.forEach((y) => {
-    const btn = document.createElement('button');
-    btn.className = 'cell';
-    btn.type = 'button';
-    btn.textContent = y;
-    btn.dataset.value = y; // used later to know which button is "active"
-    btn.addEventListener('click', () => {
-      state.year = y;
-      state.dateInvalid = false; // picking a real year clears the "invalid" flag
-      syncGridSelection(yearGrid, String(y)); // visually highlight this button only
-      document.querySelector('[data-action="dateInvalid"]').dataset.active = 'false';
-      recalculate();
-    });
-    yearGrid.appendChild(btn);
-  });
+// Clamps a number into [min, max] — used so typing or clicking past the
+// edges can't produce a value the field isn't meant to hold.
+function clamp(value, min, max) {
+  return Math.min(max, Math.max(min, value));
 }
 
-function buildMonthGrid() {
-  // 12 buttons, Jan through Dec, mapped to month numbers 1-12.
-  MONTH_LABELS.forEach((label, i) => {
-    const monthNum = i + 1;
-    const btn = document.createElement('button');
-    btn.className = 'cell';
-    btn.type = 'button';
-    btn.textContent = label;
-    btn.dataset.value = monthNum;
-    btn.addEventListener('click', () => {
-      state.month = monthNum;
-      state.dateInvalid = false;
-      syncGridSelection(monthGrid, String(monthNum));
-      document.querySelector('[data-action="dateInvalid"]').dataset.active = 'false';
-      recalculate();
-    });
-    monthGrid.appendChild(btn);
-  });
+// ---- Year field: type a number directly, or click the +/- arrows ----------
+
+function setYear(value) {
+  state.year = clamp(value, YEAR_MIN, YEAR_MAX);
+  yearInput.value = state.year;
+  // Typing/clicking a concrete year always means the date IS visible,
+  // so it clears the "no date" override.
+  state.dateInvalid = false;
+  dateInvalidBtn.dataset.active = 'false';
+  recalculate();
 }
 
-function buildFacilityGrid() {
-  // 35 numbered buttons. High/low quality ones get a colored border so the
-  // user can recognize them at a glance, matching the guide's color coding.
-  for (let n = 1; n <= TOTAL_FACILITIES; n++) {
-    const btn = document.createElement('button');
-    btn.className = 'cell';
-    if (HIGH_QUALITY_FACILITIES.includes(n)) btn.classList.add('high-quality');
-    if (LOW_QUALITY_FACILITIES.includes(n)) btn.classList.add('low-quality');
-    btn.type = 'button';
-    btn.textContent = String(n).padStart(2, '0'); // "01", "02", ... "35"
-    btn.dataset.value = n;
-    btn.addEventListener('click', () => {
-      state.facility = n;
-      state.facilityInvalid = false;
-      syncGridSelection(facilityGrid, String(n));
-      document.querySelector('[data-action="facilityInvalid"]').dataset.active = 'false';
-      recalculate();
-    });
-    facilityGrid.appendChild(btn);
-  }
+yearInput.addEventListener('input', () => {
+  const n = parseInt(yearInput.value, 10);
+  if (!Number.isNaN(n)) setYear(n);
+});
+yearInput.addEventListener('blur', () => setYear(parseInt(yearInput.value, 10) || state.year));
+
+document.querySelector('.numfield[data-field="year"] [data-dir="-1"]').addEventListener('click', () => setYear(state.year - 1));
+document.querySelector('.numfield[data-field="year"] [data-dir="1"]').addEventListener('click', () => setYear(state.year + 1));
+
+// ---- Facility field: same pattern as year, range 1-35 ----------------------
+
+function setFacility(value) {
+  state.facility = clamp(value, FACILITY_MIN, FACILITY_MAX);
+  facilityInput.value = state.facility;
+  state.facilityInvalid = false;
+  facilityInvalidBtn.dataset.active = 'false';
+  recalculate();
 }
 
-// Marks the clicked cell as active and un-marks every sibling cell in the
-// same grid, so only one year / month / facility is ever selected at once.
-function syncGridSelection(grid, value) {
-  grid.querySelectorAll('.cell').forEach((cell) => {
-    cell.dataset.active = cell.dataset.value === value ? 'true' : 'false';
-  });
+facilityInput.addEventListener('input', () => {
+  const n = parseInt(facilityInput.value, 10);
+  if (!Number.isNaN(n)) setFacility(n);
+});
+facilityInput.addEventListener('blur', () => setFacility(parseInt(facilityInput.value, 10) || state.facility));
+
+document.querySelector('.numfield[data-field="facility"] [data-dir="-1"]').addEventListener('click', () => setFacility(state.facility - 1));
+document.querySelector('.numfield[data-field="facility"] [data-dir="1"]').addEventListener('click', () => setFacility(state.facility + 1));
+
+// ---- Month stepper: click-only, wraps around 1-12 ---------------------------
+
+function setMonth(value) {
+  // Wrap 0 -> 12 and 13 -> 1 so clicking past either edge cycles instead of
+  // getting stuck — months don't have an "invalid" concept like years do.
+  state.month = ((value - 1 + 12) % 12) + 1;
+  monthValueEl.textContent = MONTH_LABELS[state.month - 1];
+  state.dateInvalid = false;
+  dateInvalidBtn.dataset.active = 'false';
+  recalculate();
 }
 
-// ---- Simple two-option chip rows --------------------------------------------
-// Covers every yes/no-style condition: packaging, sesame bun, extra pickles,
-// double patty, Davre logo, and the Ribwich sticker. `groupName` matches the
-// `data-group` attribute in the HTML; `onSelect` writes the click into state.
-
-function bindChoiceRow(groupName, onSelect) {
-  const row = document.querySelector(`.choice-row[data-group="${groupName}"]`);
-  if (!row) return;
-  row.querySelectorAll('.chip').forEach((chip) => {
-    chip.addEventListener('click', () => {
-      // Only one chip per row can be active at a time.
-      row.querySelectorAll('.chip').forEach((c) => (c.dataset.active = 'false'));
-      chip.dataset.active = 'true';
-      onSelect(chip.dataset.value);
-      recalculate();
-    });
-  });
-}
-
-bindChoiceRow('packaging', (v) => (state.packaging = v));
-bindChoiceRow('sesame', (v) => (state.sesame = v));
-bindChoiceRow('pickles', (v) => (state.pickles = v));
-bindChoiceRow('doublePatty', (v) => (state.doublePatty = v));
-bindChoiceRow('davreLogo', (v) => (state.davreLogo = v));
-bindChoiceRow('sticker', (v) => (state.sticker = v));
+document.querySelector('.stepper[data-field="month"] [data-dir="-1"]').addEventListener('click', () => setMonth(state.month - 1));
+document.querySelector('.stepper[data-field="month"] [data-dir="1"]').addEventListener('click', () => setMonth(state.month + 1));
 
 // ---- "Missing / Invalid" override chips for date & facility -----------------
-// These are separate buttons (not part of the year/month/facility grids)
-// because "the label is unreadable" is a distinct real-world case from
-// "the label is readable but out of range" — both end up counterfeit, but
-// the user needs a way to express "there's simply nothing to read here".
+// Cover the case where there's no printed number at all to type in.
 
-document.querySelector('[data-action="dateInvalid"]').addEventListener('click', (e) => {
-  state.dateInvalid = !state.dateInvalid; // acts as a toggle
-  e.currentTarget.dataset.active = state.dateInvalid ? 'true' : 'false';
-  if (state.dateInvalid) {
-    // Clear any previously picked year/month so the two inputs don't conflict.
-    state.year = null;
-    state.month = null;
-    syncGridSelection(yearGrid, '');
-    syncGridSelection(monthGrid, '');
-  }
+dateInvalidBtn.addEventListener('click', () => {
+  state.dateInvalid = !state.dateInvalid;
+  dateInvalidBtn.dataset.active = state.dateInvalid ? 'true' : 'false';
   recalculate();
 });
 
-document.querySelector('[data-action="facilityInvalid"]').addEventListener('click', (e) => {
+facilityInvalidBtn.addEventListener('click', () => {
   state.facilityInvalid = !state.facilityInvalid;
-  e.currentTarget.dataset.active = state.facilityInvalid ? 'true' : 'false';
-  if (state.facilityInvalid) {
-    state.facility = null;
-    syncGridSelection(facilityGrid, '');
-  }
+  facilityInvalidBtn.dataset.active = state.facilityInvalid ? 'true' : 'false';
   recalculate();
 });
+
+// ---- Simple two-option switches ---------------------------------------------
+// Covers every yes/no-style condition: packaging, sesame bun, extra pickles,
+// double patty, Davre logo, and the Ribwich sticker.
+
+function bindSwitch(groupName, onSelect) {
+  const group = document.querySelector(`.switch[data-group="${groupName}"]`);
+  if (!group) return;
+  group.querySelectorAll('.switch-opt').forEach((opt) => {
+    opt.addEventListener('click', () => {
+      group.querySelectorAll('.switch-opt').forEach((o) => (o.dataset.active = 'false'));
+      opt.dataset.active = 'true';
+      onSelect(opt.dataset.value);
+      recalculate();
+    });
+  });
+}
+
+bindSwitch('packaging', (v) => (state.packaging = v));
+bindSwitch('sesame', (v) => (state.sesame = v));
+bindSwitch('pickles', (v) => (state.pickles = v));
+bindSwitch('doublePatty', (v) => (state.doublePatty = v));
+bindSwitch('davreLogo', (v) => (state.davreLogo = v));
+bindSwitch('sticker', (v) => (state.sticker = v));
 
 // ---- Reset button ------------------------------------------------------------
-// Simplest possible reset: reload the page, which puts every control back to
-// its default HTML/JS state.
 resetBtn.addEventListener('click', () => window.location.reload());
 
 // ---- Core appraisal logic ----------------------------------------------------
@@ -205,41 +174,31 @@ function getRun(year) {
   return null;
 }
 
-// Reads the current `state` and returns an appraisal result. This is pure —
-// it doesn't touch the DOM — so it's easy to reason about independently of
+// Reads the current `state` and returns an appraisal result. Pure function —
+// doesn't touch the DOM — so it's easy to reason about independently of
 // rendering.
 function compute() {
   const reasons = []; // human-readable list of every counterfeit trigger found
-  let complete = true; // false while the user still hasn't answered everything required
 
   // --- Rule 1: packaging ---
-  // Missing/torn/counterfeit packaging alone is enough to flag the item.
   if (state.packaging === 'counterfeit') {
-    reasons.push('Packaging missing, torn or counterfeit');
+    reasons.push('Empaque roto, faltante o falso');
   }
 
   // --- Rule 2: production date ---
-  // We need both a run (to know the +80 bonus and which sticker rule to use)
-  // and to know whether the date itself is out of bounds.
   let run = null;
   if (state.dateInvalid) {
-    reasons.push('Production date missing or invalid');
-  } else if (state.year == null || state.month == null) {
-    // User hasn't picked a year/month yet and hasn't marked it invalid either.
-    complete = false;
+    reasons.push('Fecha de producción faltante o ilegible');
   } else {
     run = getRun(state.year);
-    if (!run) reasons.push('Production date outside known production runs');
+    if (!run) reasons.push('Fecha de producción fuera de los lotes conocidos');
   }
 
   // --- Rule 3: packing facility ---
   if (state.facilityInvalid) {
-    reasons.push('Packing facility number missing or invalid');
-  } else if (state.facility == null) {
-    complete = false;
+    reasons.push('Número de facility faltante o ilegible');
   }
-  // (No "else" branch needed: any number 1-35 picked from the grid is valid
-  // by construction — the grid never offers an out-of-range number.)
+  // (No range check needed: the field is clamped to 1-35 by construction.)
 
   // --- Rule 4: deluxe edition ---
   // Genuine states are "both present" (deluxe) or "both absent" (regular).
@@ -249,60 +208,48 @@ function compute() {
   const isDeluxe = hasSesame && hasPickles;
   const isPartialDeluxe = hasSesame !== hasPickles;
   if (isPartialDeluxe) {
-    reasons.push('Deluxe Edition incomplete (needs sesame bun AND extra pickles)');
+    reasons.push('Edición Deluxe incompleta (necesita pan sésamo Y pepinillos extra)');
   }
 
   // --- Rule 6: Davre logo ---
   if (state.davreLogo === 'incorrect') {
-    reasons.push('Davre Logo missing or incorrect');
+    reasons.push('Logo Davre faltante o incorrecto');
   }
 
   // --- Rule 7: Ribwich sticker ---
   // Only checkable once we know which run the item belongs to: 1st run
   // genuine items never have the sticker, 2nd run genuine items always do.
   if (run === 1 && state.sticker === 'present') {
-    reasons.push('Ribwich Logo present on a 1st production run item (should be absent)');
+    reasons.push('Sticker Ribwich presente en un ítem del 1er lote (debería estar ausente)');
   }
   if (run === 2 && state.sticker === 'absent') {
-    reasons.push('Ribwich Logo missing on a 2nd production run item');
+    reasons.push('Sticker Ribwich ausente en un ítem del 2do lote');
   }
 
-  // Keep the on-screen hint in sync with what we currently know about the run,
-  // so the user knows which sticker answer would actually be genuine.
-  if (run === 1) {
-    stickerHint.textContent = '1st production run genuine Ribwiches do NOT carry the sticker.';
-  } else if (run === 2) {
-    stickerHint.textContent = '2nd production run genuine Ribwiches MUST carry the sticker.';
-  } else {
-    stickerHint.textContent = 'Select a production date to know which state is genuine.';
-  }
-
-  // Stop here if required fields are still unanswered — nothing to price yet.
-  if (!complete) {
-    return { complete: false };
-  }
+  // Keep the on-screen hint and the facility quality tag in sync live.
+  updateStickerHint(run);
+  updateFacilityTag();
 
   // Any triggered reason at all means the whole Ribwich is counterfeit,
   // which flattens the price to a fixed value regardless of other bonuses.
   const isCounterfeit = reasons.length > 0;
   if (isCounterfeit) {
     return {
-      complete: true,
       counterfeit: true,
       total: COUNTERFEIT_VALUE,
       reasons,
-      breakdown: [{ label: 'Counterfeit Ribwich — flat value', amount: COUNTERFEIT_VALUE }],
+      breakdown: [{ label: 'Ribwich falso — valor fijo', amount: COUNTERFEIT_VALUE }],
     };
   }
 
   // --- Genuine item: add up every applicable bonus/penalty on top of base ---
-  const breakdown = [{ label: 'Base Value', amount: BASE_VALUE }];
+  const breakdown = [{ label: 'Valor Base', amount: BASE_VALUE }];
   let total = BASE_VALUE;
 
   // 1st production run used better material.
   if (run === 1) {
     total += 80;
-    breakdown.push({ label: '1st Production Run material', amount: 80 });
+    breakdown.push({ label: '1er Lote de Producción', amount: 80 });
   }
 
   // The very first month ever produced (01/425) and the very last (12/438)
@@ -311,27 +258,27 @@ function compute() {
   const isLastEverMonth = state.year === RUN_2.maxYear && state.month === 12;
   if (isFirstEverMonth || isLastEverMonth) {
     total += 50;
-    breakdown.push({ label: 'Historic first/last batch', amount: 50 });
+    breakdown.push({ label: 'Lote histórico (primer/último mes)', amount: 50 });
   }
 
   // Facility quality modifier — a facility can be high quality, low quality,
   // or neither (no modifier).
   if (HIGH_QUALITY_FACILITIES.includes(state.facility)) {
     total += 50;
-    breakdown.push({ label: `High quality facility #${String(state.facility).padStart(2, '0')}`, amount: 50 });
+    breakdown.push({ label: `Facility de alta calidad #${String(state.facility).padStart(2, '0')}`, amount: 50 });
   } else if (LOW_QUALITY_FACILITIES.includes(state.facility)) {
     total -= 50;
-    breakdown.push({ label: `Low quality facility #${String(state.facility).padStart(2, '0')}`, amount: -50 });
+    breakdown.push({ label: `Facility de baja calidad #${String(state.facility).padStart(2, '0')}`, amount: -50 });
   }
 
   if (isDeluxe) {
     total += 300;
-    breakdown.push({ label: 'Deluxe Edition', amount: 300 });
+    breakdown.push({ label: 'Edición Deluxe', amount: 300 });
   }
 
   if (state.doublePatty === 'yes') {
     total += 800;
-    breakdown.push({ label: 'Double Meat Patty', amount: 800 });
+    breakdown.push({ label: 'Doble Carne', amount: 800 });
   }
 
   // Safety net: the guide guarantees a genuine Ribwich is never worth less
@@ -339,27 +286,48 @@ function compute() {
   // above that (150 base - 50 low quality facility = 100), but we keep this
   // check in case the rules ever change.
   if (total < MIN_VALUE) {
-    breakdown.push({ label: 'Minimum value floor applied', amount: MIN_VALUE - total });
+    breakdown.push({ label: 'Piso de valor mínimo aplicado', amount: MIN_VALUE - total });
     total = MIN_VALUE;
   }
 
-  return { complete: true, counterfeit: false, total, breakdown };
+  return { counterfeit: false, total, breakdown };
+}
+
+// Updates the small hint under "Sticker Ribwich" so the user knows which
+// answer would actually be genuine, based on the currently selected date.
+function updateStickerHint(run) {
+  if (run === 1) {
+    stickerHint.textContent = '1er lote genuino: SIN sticker';
+  } else if (run === 2) {
+    stickerHint.textContent = '2do lote genuino: CON sticker';
+  } else {
+    stickerHint.textContent = 'Elige la fecha primero';
+  }
+}
+
+// Updates the small colored tag next to "Facility de Empaque" so the user
+// gets instant feedback on whether the typed number is high/low quality.
+function updateFacilityTag() {
+  if (state.facilityInvalid) {
+    facilityTagEl.textContent = '';
+    facilityTagEl.className = 'tag';
+    return;
+  }
+  if (HIGH_QUALITY_FACILITIES.includes(state.facility)) {
+    facilityTagEl.textContent = 'ALTA CALIDAD +50';
+    facilityTagEl.className = 'tag high';
+  } else if (LOW_QUALITY_FACILITIES.includes(state.facility)) {
+    facilityTagEl.textContent = 'BAJA CALIDAD -50';
+    facilityTagEl.className = 'tag low';
+  } else {
+    facilityTagEl.textContent = '';
+    facilityTagEl.className = 'tag';
+  }
 }
 
 // ---- Rendering ----------------------------------------------------------------
-// Everything below turns a `compute()` result into what's on screen.
 
 let lastTotal = null; // remembers the previous total so the counter can animate from it
-
-// Shown while the user hasn't finished picking the required fields yet.
-function renderPlaceholder(message) {
-  breakdownEl.innerHTML = `<li class="placeholder">${message}</li>`;
-  totalEl.textContent = '--';
-  totalEl.classList.remove('counterfeit');
-  statusEl.textContent = 'Awaiting Inspection';
-  statusEl.className = 'receipt-status';
-  hideStamp();
-}
 
 // Renders a completed appraisal: the receipt line items, the big total
 // number, the status badge, and the "stamp" confirmation animation.
@@ -367,22 +335,20 @@ function renderResult(result) {
   breakdownEl.innerHTML = ''; // clear the previous receipt before drawing the new one
 
   if (result.counterfeit) {
-    // List every reason the item failed inspection, one line each.
     result.reasons.forEach((reason, i) => {
       const li = document.createElement('li');
       li.className = 'reason';
-      li.style.animationDelay = `${i * 0.05}s`; // stagger the fade-in slightly
+      li.style.animationDelay = `${i * 0.04}s`; // stagger the fade-in slightly
       li.innerHTML = `<span>${reason}</span>`;
       breakdownEl.appendChild(li);
     });
     const li = document.createElement('li');
-    li.innerHTML = `<span>Flat counterfeit value</span><span class="amount">${COUNTERFEIT_VALUE} cr</span>`;
+    li.innerHTML = `<span>Valor fijo por falsificación</span><span class="amount">${COUNTERFEIT_VALUE} cr</span>`;
     breakdownEl.appendChild(li);
   } else {
-    // List every line item that contributed to the final price.
     result.breakdown.forEach((item, i) => {
       const li = document.createElement('li');
-      li.style.animationDelay = `${i * 0.05}s`;
+      li.style.animationDelay = `${i * 0.04}s`;
       const sign = item.amount > 0 ? '+' : ''; // negative numbers already carry their own "-"
       const cls = item.amount > 0 ? 'positive' : item.amount < 0 ? 'negative' : '';
       li.innerHTML = `<span>${item.label}</span><span class="amount ${cls}">${sign}${item.amount} cr</span>`;
@@ -393,7 +359,7 @@ function renderResult(result) {
   animateTotal(result.total);
   totalEl.classList.toggle('counterfeit', !!result.counterfeit);
 
-  statusEl.textContent = result.counterfeit ? 'COUNTERFEIT' : 'GENUINE RIBWICH';
+  statusEl.textContent = result.counterfeit ? 'FALSIFICADO' : 'RIBWICH GENUINO';
   statusEl.className = `receipt-status ${result.counterfeit ? 'counterfeit' : 'genuine'}`;
 
   showStamp(result.counterfeit ? 'counterfeit' : 'genuine');
@@ -405,7 +371,7 @@ function renderResult(result) {
 function animateTotal(target) {
   const start = lastTotal == null ? target : lastTotal;
   lastTotal = target;
-  const duration = 260; // ms
+  const duration = 220; // ms
   const startTime = performance.now();
 
   function step(now) {
@@ -421,7 +387,7 @@ function animateTotal(target) {
 // Plays the "GENUINE" / "COUNTERFEIT" rubber-stamp animation over the receipt,
 // echoing the Station Trade Commission stamp graphic from the in-game guide.
 function showStamp(kind) {
-  stampText.textContent = kind === 'genuine' ? 'GENUINE' : 'COUNTERFEIT';
+  stampText.textContent = kind === 'genuine' ? 'GENUINE' : 'FALSO';
   stampText.className = `stamp ${kind}`;
   stampOverlay.classList.remove('show');
   // Reading offsetWidth forces the browser to apply the class removal above
@@ -430,25 +396,13 @@ function showStamp(kind) {
   stampOverlay.classList.add('show');
 }
 
-function hideStamp() {
-  stampOverlay.classList.remove('show');
-  lastTotal = null; // next result should animate up from zero/blank, not from the old number
-}
-
 // Single entry point every event handler calls after touching `state`:
-// recompute the appraisal and redraw the receipt to match.
+// recompute the appraisal and redraw the receipt to match. The tool always
+// has a year/month/facility value (they default to 433/JUN/01), so there is
+// no "incomplete" state to handle — every click gives an instant price.
 function recalculate() {
-  const result = compute();
-  if (!result.complete) {
-    renderPlaceholder('Select a production date and packing facility to appraise this Ribwich.');
-    return;
-  }
-  renderResult(result);
+  renderResult(compute());
 }
 
 // ---- Init ---------------------------------------------------------------------
-// Build the three dynamic grids and draw the initial (empty) receipt state.
-buildYearGrid();
-buildMonthGrid();
-buildFacilityGrid();
 recalculate();
