@@ -571,3 +571,33 @@ body {
   .receipt-panel { height: auto; }
   .receipt { height: auto; }
 }
+
+/* ===== Additions: rank picker and the wrapping five-option switch ===== */
+.header-actions { display: flex; align-items: center; gap: 10px; }
+.rank-picker {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  color: var(--text-dim);
+  background: var(--glass-bg);
+  backdrop-filter: blur(var(--glass-blur));
+  -webkit-backdrop-filter: blur(var(--glass-blur));
+  border: 1px solid var(--glass-border);
+  border-radius: 999px;
+  padding: 5px 6px 5px 14px;
+}
+.rank-picker select {
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-main);
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  border-radius: 999px;
+  padding: 4px 10px;
+  cursor: pointer;
+}
+.rank-picker select option { color: #111; }
+.switch.switch-wide { flex-wrap: wrap; border-radius: 18px; }
+.breakdown li.info + li.info { border-top: none; margin-top: 0; padding-top: 4px; }

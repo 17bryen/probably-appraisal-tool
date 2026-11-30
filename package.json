@@ -1,7 +1,7 @@
 {
-  "name": "probably-stolen-sheeter",
-  "version": "0.6.0",
-  "description": "Appraisal Sheet for Ribwich Sandwiches",
+  "name": "probably-appraisal-tool",
+  "version": "0.7.0",
+  "description": "Appraisal sheets for Cybernetic Hands, Ribwich Sandwiches and Plasma Fuel",
   "main": "index.html",
   "scripts": {
     "start": "python -m http.server 8080"

@@ -1,9 +1,11 @@
 // ============================================================
-// Probably Stolen Sheeter — Station Trade Commission appraisal logic
-// Rules transcribed from the in-game appraisal guides:
-//   - Ribwich Appraisal Guide (3 pages)
-//   - Cybernetic Hand Appraisal Guide (4 pages)
-// Both sheets share one receipt panel; the tabs switch which one is active.
+// Probably Appraisal Tool — Station Trade Commission appraisal logic
+// Based on Probably Stolen Sheeter by halcon.dev.
+// Sheets:
+//   - Cybernetic Hand (Junior Appraiser)
+//   - Ribwich Sandwich (Appraiser)
+//   - Plasma Fuel (Senior Appraiser)
+// All sheets share one receipt panel; the tabs switch which one is active.
 // ============================================================
 
 // ============================================================
@@ -70,10 +72,54 @@ const HAND_BLADE_BONUS = 80;
 const TACTICAL_SET_BONUS = 100;
 const DELUXE_SET_BONUS = 200;
 
-// Station Trade Commission appraisal fee: charged on top of the appraised
-// value, not part of the guide's own pricing rules.
-const HAND_FEE_BASE = 20;
-const HAND_FEE_RATE = 0.15; // 15% of the appraised value (after the 50cr floor)
+// ============================================================
+// PLASMA FUEL SHEET — rule constants
+// ============================================================
+// These are the values the game grades your estimate against. The in-game
+// Plasma Cartridge guide prints every number at one third of these (base
+// 100, minimum 30, and so on), but the true value it checks is 3x that.
+
+const PLASMA_BASE = 300;
+const PLASMA_MIN = 90;
+
+const PLASMA_WEAR = {
+  none: { label: 'No Wear', amount: 0 },
+  wear: { label: 'Wear', amount: -45 },
+  heavy: { label: 'Heavy Wear', amount: -90 },
+};
+const PLASMA_CRACK = -150;
+const PLASMA_UNCOVERED = -30;
+const PLASMA_REINFORCED = 60;
+
+const PLASMA_COLOR = {
+  standard: { label: 'Standard Color', amount: 0 },
+  high: { label: 'High Quality Color', amount: 150 },
+  poor: { label: 'Poor Color', amount: -150 },
+};
+
+const PLASMA_SEAL_NAMES = {
+  ll: 'Lower Levels',
+  zhonghua: 'ZhongHua Shipbuilding',
+  republic: 'Republic Naval Requisition',
+  ignition: 'Ignition Lab',
+  none: 'No Seal',
+};
+
+// ============================================================
+// Station Trade Commission fee, by appraiser rank
+// ============================================================
+// You earn a flat base fee plus a percentage of YOUR estimate. The
+// percentage depends on how close the estimate is (grade) and your rank;
+// a 0 means the customer refuses an estimate of that grade at that rank.
+// Grades: Perfect (within 5%), Excellent, Good, Mediocre, Awful.
+
+const RANKS = [
+  { name: 'Junior', baseFee: 20, feePercent: [15, 12, 10, 8, 5] },
+  { name: 'Appraiser', baseFee: 40, feePercent: [18, 15, 12, 10, 0] },
+  { name: 'Senior', baseFee: 60, feePercent: [21, 18, 15, 0, 0] },
+  { name: 'Master', baseFee: 100, feePercent: [25, 21, 0, 0, 0] },
+];
+let currentRank = 0;
 
 // ============================================================
 // Application state
@@ -108,13 +154,26 @@ const DEFAULT_HAND_STATE = Object.freeze({
   blade: 'no', // 'yes' | 'no'
 });
 
+const DEFAULT_PLASMA_STATE = Object.freeze({
+  seal: 'll', // 'll' | 'zhonghua' | 'republic' | 'ignition' | 'none'
+  color: 'standard', // 'standard' | 'high' | 'poor'
+  wear: 'none', // 'none' | 'wear' | 'heavy'
+  crack: 'no', // 'yes' | 'no'
+  screws: 'no', // 'yes' | 'no' — uncovered screws
+  reinforced: 'no', // 'yes' | 'no'
+});
+
 const ribwichState = { ...DEFAULT_RIBWICH_STATE };
 const handState = { ...DEFAULT_HAND_STATE };
+const plasmaState = { ...DEFAULT_PLASMA_STATE };
 
 // ---- DOM references ---------------------------------------------------------
 const subtitleEl = document.getElementById('subtitle');
 const ribwichCard = document.getElementById('ribwichCard');
 const handCard = document.getElementById('handCard');
+const plasmaCard = document.getElementById('plasmaCard');
+const sealTagEl = document.getElementById('sealTag');
+const rankSelect = document.getElementById('rankSelect');
 const yearInput = document.querySelector('.numfield[data-field="year"] .numfield-input');
 const facilityInput = document.querySelector('.numfield[data-field="facility"] .numfield-input');
 const monthValueEl = document.getElementById('monthValue');
@@ -143,6 +202,7 @@ function clamp(value, min, max) {
 const SHEET_SUBTITLES = {
   ribwich: 'Appraisal Sheet for Ribwich Sandwiches',
   hand: 'Appraisal Sheet for Cybernetic Hands',
+  plasma: 'Appraisal Sheet for Plasma Fuel',
 };
 
 document.querySelectorAll('.tab-btn').forEach((tab) => {
@@ -151,6 +211,7 @@ document.querySelectorAll('.tab-btn').forEach((tab) => {
     document.querySelectorAll('.tab-btn').forEach((t) => (t.dataset.active = t === tab ? 'true' : 'false'));
     ribwichCard.hidden = currentSheet !== 'ribwich';
     handCard.hidden = currentSheet !== 'hand';
+    plasmaCard.hidden = currentSheet !== 'plasma';
     subtitleEl.textContent = SHEET_SUBTITLES[currentSheet];
     lastTotal = null; // next result should animate up fresh, not from the other sheet's total
     recalculate();
@@ -277,6 +338,22 @@ bindSwitch('control', (v) => (handState.control = v));
 bindSwitch('armored', (v) => (handState.armored = v));
 bindSwitch('blade', (v) => (handState.blade = v));
 
+// Plasma fuel sheet
+const PLASMA_GROUPS = ['seal', 'color', 'wear', 'crack', 'screws', 'reinforced'];
+PLASMA_GROUPS.forEach((g) => bindSwitch(g, (v) => (plasmaState[g] = v)));
+
+// ---- Rank picker: remembered between visits ----------------------------------
+try {
+  const saved = parseInt(localStorage.getItem('appraiserRank'), 10);
+  if (saved >= 0 && saved <= 3) currentRank = saved;
+} catch (e) { /* storage unavailable: keep Junior */ }
+rankSelect.value = String(currentRank);
+rankSelect.addEventListener('change', () => {
+  currentRank = parseInt(rankSelect.value, 10) || 0;
+  try { localStorage.setItem('appraiserRank', String(currentRank)); } catch (e) { /* ignore */ }
+  recalculate();
+});
+
 // ---- Reset button ------------------------------------------------------------
 // Restores both sheets' state to their defaults and resyncs every control on
 // screen to match — no page reload, so the active tab and everything else
@@ -304,6 +381,10 @@ resetBtn.addEventListener('click', () => {
   setSwitchGroup('control', handState.control);
   setSwitchGroup('armored', handState.armored);
   setSwitchGroup('blade', handState.blade);
+
+  // Plasma fuel sheet controls
+  Object.assign(plasmaState, DEFAULT_PLASMA_STATE);
+  PLASMA_GROUPS.forEach((g) => setSwitchGroup(g, plasmaState[g]));
 
   lastTotal = null; // animate the total up fresh instead of from whatever was showing
   recalculate();
@@ -549,16 +630,10 @@ function computeHand() {
     total = HAND_MIN;
   }
 
-  // Station Trade Commission appraisal fee: a flat 20 credits plus 15% of
-  // the appraised value. This is purely informational — the Commission
-  // charges it separately, it does NOT come out of the item's total value.
-  const fee = Math.round(HAND_FEE_BASE + total * HAND_FEE_RATE);
-
   return {
     variant: 'good',
     total,
     breakdown,
-    feeInfo: { label: `Appraisal Fee (${HAND_FEE_BASE}cr + ${HAND_FEE_RATE * 100}%)`, amount: fee },
     statusLabel: setBonusLabel || 'APPRAISED',
     stampLabel: 'APPRAISED',
   };
@@ -572,7 +647,104 @@ function updateSetBonusTag(label) {
 }
 
 // ============================================================
-// Rendering (shared by both sheets)
+// PLASMA FUEL appraisal logic
+// ============================================================
+
+// Which manufacturer bonus (if any) the cartridge qualifies for. Each seal
+// only pays out when the cartridge matches what that maker really ships.
+function getPlasmaSealBonus(st) {
+  const noWear = st.wear === 'none';
+  const noCrack = st.crack === 'no';
+  const noScrews = st.screws === 'no';
+  const notReinforced = st.reinforced === 'no';
+  switch (st.seal) {
+    case 'll':
+      // Lower Levels: any casing, poor or standard color.
+      if (st.color !== 'high') return { amount: 60, label: 'Lower Levels seal' };
+      return { amount: 0, why: 'Lower Levels never ships high quality plasma' };
+    case 'zhonghua':
+      // ZhongHua: pristine casing (reinforced allowed), standard color only.
+      if (noWear && noCrack && noScrews && st.color === 'standard') return { amount: 120, label: 'ZhongHua seal' };
+      return { amount: 0, why: 'ZhongHua needs a clean casing (reinforced is fine) and standard color' };
+    case 'republic':
+      // Republic: reuses old casings, so any condition except cracks; standard color only.
+      if (noCrack && st.color === 'standard') return { amount: 120, label: 'Republic seal' };
+      return { amount: 0, why: 'Republic needs no cracks and standard color' };
+    case 'ignition':
+      // Ignition Lab: perfect, unmodified casing and high quality plasma.
+      if (noWear && noCrack && noScrews && notReinforced && st.color === 'high') return { amount: 750, label: 'Ignition Lab seal' };
+      return { amount: 0, why: 'Ignition Lab needs a perfect, unreinforced casing and high quality color' };
+    default:
+      return { amount: 0, why: 'No manufacturer seal' };
+  }
+}
+
+function computePlasma() {
+  const st = plasmaState;
+  const breakdown = [{ label: 'Base Value', amount: PLASMA_BASE }];
+  let total = PLASMA_BASE;
+  const add = (label, amount) => {
+    if (!amount) return;
+    total += amount;
+    breakdown.push({ label, amount });
+  };
+
+  add(PLASMA_WEAR[st.wear].label, PLASMA_WEAR[st.wear].amount);
+  if (st.crack === 'yes') add('Cracks', PLASMA_CRACK);
+  if (st.screws === 'yes') add('Uncovered Screws', PLASMA_UNCOVERED);
+  if (st.reinforced === 'yes') add('Reinforced', PLASMA_REINFORCED);
+  add(PLASMA_COLOR[st.color].label, PLASMA_COLOR[st.color].amount);
+
+  const seal = getPlasmaSealBonus(st);
+  if (seal.amount) {
+    add(seal.label, seal.amount);
+    sealTagEl.textContent = `${seal.label.replace(' seal', '').toUpperCase()} +${seal.amount}`;
+    sealTagEl.className = 'tag high';
+  } else {
+    sealTagEl.textContent = st.seal === 'none' ? '' : 'NO BONUS';
+    sealTagEl.className = st.seal === 'none' ? 'tag' : 'tag low';
+  }
+
+  const notes = [];
+  if (!seal.amount && seal.why && st.seal !== 'none') notes.push(seal.why);
+
+  if (total < PLASMA_MIN) {
+    breakdown.push({ label: 'Minimum value floor applied', amount: PLASMA_MIN - total });
+    total = PLASMA_MIN;
+  }
+
+  return {
+    variant: 'good',
+    total,
+    breakdown,
+    notes,
+    statusLabel: seal.amount ? `${PLASMA_SEAL_NAMES[st.seal].toUpperCase()}` : 'APPRAISED',
+    stampLabel: 'APPRAISED',
+  };
+}
+
+// ============================================================
+// Commission fee (shared by every sheet)
+// ============================================================
+
+// The game rounds percentages down (value * pct / 100, integer math).
+function pct(value, percent) {
+  return Math.floor((value * percent) / 100);
+}
+
+// Fee for a Perfect estimate at the chosen rank, plus the window that
+// counts as Perfect (95%-105% of the true value).
+function getFeeInfo(total) {
+  const rank = RANKS[currentRank];
+  const percent = rank.feePercent[0];
+  return [
+    { label: `Perfect range (within 5%)`, text: `${pct(total, 95)}–${pct(total, 105)} cr` },
+    { label: `${rank.name} fee at Perfect (${rank.baseFee}cr + ${percent}%)`, text: `${rank.baseFee + pct(total, percent)} cr` },
+  ];
+}
+
+// ============================================================
+// Rendering (shared by every sheet)
 // ============================================================
 
 let lastTotal = null; // remembers the previous total so the counter can animate from it
@@ -600,15 +772,22 @@ function renderResult(result) {
     breakdownEl.appendChild(li);
   });
 
-  // Informational only — e.g. the Commission's appraisal fee. Rendered
-  // separately from the breakdown so it's visually clear it is NOT part of
-  // the total value above (it doesn't add up into it).
-  if (result.feeInfo) {
+  // Notes explain why a bonus didn't apply (e.g. a seal that doesn't match).
+  (result.notes || []).forEach((note) => {
     const li = document.createElement('li');
     li.className = 'info';
-    li.innerHTML = `<span>${result.feeInfo.label}</span><span class="amount">${result.feeInfo.amount} cr</span>`;
+    li.innerHTML = `<span>${note}</span>`;
     breakdownEl.appendChild(li);
-  }
+  });
+
+  // Informational only — the Commission's fee and the Perfect window.
+  // Rendered apart from the breakdown: it does NOT add into the total value.
+  getFeeInfo(result.total).forEach((info) => {
+    const li = document.createElement('li');
+    li.className = 'info';
+    li.innerHTML = `<span>${info.label}</span><span class="amount">${info.text}</span>`;
+    breakdownEl.appendChild(li);
+  });
 
   animateTotal(result.total);
   totalEl.classList.toggle('counterfeit', result.variant === 'bad');
@@ -653,7 +832,8 @@ function showStamp(kind, label) {
 // Single entry point every event handler calls after touching state:
 // recompute the active sheet's appraisal and redraw the receipt to match.
 function recalculate() {
-  const result = currentSheet === 'ribwich' ? computeRibwich() : computeHand();
+  const compute = { ribwich: computeRibwich, hand: computeHand, plasma: computePlasma }[currentSheet];
+  const result = compute();
   renderResult(result);
 }
 

@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Probably Stolen Sheeter</title>
-  <meta name="description" content="Appraisal Sheet for Ribwich Sandwiches" />
+  <title>Probably Appraisal Tool</title>
+  <meta name="description" content="Fast appraisal sheets for Probably Stolen: Cybernetic Hands, Ribwich Sandwiches and Plasma Fuel" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
@@ -15,10 +15,21 @@
 
   <header class="app-header">
     <div class="title-block">
-      <h1>PROBABLY STOLEN SHEETER</h1>
+      <h1>PROBABLY APPRAISAL TOOL</h1>
       <p class="subtitle" id="subtitle">Appraisal Sheet for Ribwich Sandwiches</p>
     </div>
-    <button id="resetBtn" class="reset-btn" type="button">RESET</button>
+    <div class="header-actions">
+      <label class="rank-picker" title="Your appraiser rank sets the Commission fee you earn">
+        <span>Rank</span>
+        <select id="rankSelect">
+          <option value="0">Junior</option>
+          <option value="1">Appraiser</option>
+          <option value="2">Senior</option>
+          <option value="3">Master</option>
+        </select>
+      </label>
+      <button id="resetBtn" class="reset-btn" type="button">RESET</button>
+    </div>
   </header>
 
   <!-- Sheet selector: each tab swaps which appraisal guide is active.
@@ -26,6 +37,7 @@
   <nav class="sheet-tabs" aria-label="Appraisal sheet selector">
     <button class="tab-btn" data-sheet="ribwich" data-active="true" type="button">Ribwich Sandwich</button>
     <button class="tab-btn" data-sheet="hand" type="button">Cybernetic Hand</button>
+    <button class="tab-btn" data-sheet="plasma" type="button">Plasma Fuel</button>
   </nav>
 
   <main class="layout">
@@ -195,6 +207,72 @@
 
       </div>
 
+      <!-- ================= PLASMA FUEL SHEET ================= -->
+      <div class="card conditions-card" id="plasmaCard" hidden>
+
+        <!-- 1. Manufacturer seal -->
+        <div class="row">
+          <div class="row-label">
+            <span class="name">Seal</span>
+            <span class="tag" id="sealTag"></span>
+          </div>
+          <div class="switch switch-wide" data-group="seal">
+            <button class="switch-opt" data-value="ll" data-active="true">Lower Levels</button>
+            <button class="switch-opt" data-value="zhonghua">ZhongHua</button>
+            <button class="switch-opt" data-value="republic">Republic</button>
+            <button class="switch-opt" data-value="ignition">Ignition Lab</button>
+            <button class="switch-opt switch-danger" data-value="none">No Seal</button>
+          </div>
+        </div>
+
+        <!-- 2. Plasma color -->
+        <div class="row">
+          <div class="row-label">
+            <span class="name">Plasma Color</span>
+            <span class="hint">Not standard or high quality = poor</span>
+          </div>
+          <div class="switch" data-group="color">
+            <button class="switch-opt" data-value="standard" data-active="true">Standard</button>
+            <button class="switch-opt" data-value="high">High Quality</button>
+            <button class="switch-opt switch-danger" data-value="poor">Poor</button>
+          </div>
+        </div>
+
+        <!-- 3. Casing wear -->
+        <div class="row">
+          <div class="row-label">
+            <span class="name">Casing Wear</span>
+          </div>
+          <div class="switch" data-group="wear">
+            <button class="switch-opt" data-value="none" data-active="true">None</button>
+            <button class="switch-opt switch-warn" data-value="wear">Wear</button>
+            <button class="switch-opt switch-danger" data-value="heavy">Heavy Wear</button>
+          </div>
+        </div>
+
+        <!-- 4. Other casing conditions (independent) -->
+        <div class="row">
+          <div class="row-label">
+            <span class="name">Casing</span>
+          </div>
+          <div class="deluxe-controls">
+            <div class="switch" data-group="crack">
+              <button class="switch-opt" data-value="no" data-active="true">No Cracks</button>
+              <button class="switch-opt switch-danger" data-value="yes">Cracked</button>
+            </div>
+            <div class="switch" data-group="screws">
+              <button class="switch-opt" data-value="no" data-active="true">Screws Covered</button>
+              <button class="switch-opt switch-warn" data-value="yes">Uncovered Screws</button>
+            </div>
+            <div class="switch" data-group="reinforced">
+              <button class="switch-opt" data-value="no" data-active="true">Not Reinforced</button>
+              <button class="switch-opt" data-value="yes">Reinforced</button>
+            </div>
+          </div>
+        </div>
+
+      </div>
+
     </section>
 
     <aside class="panel receipt-panel" aria-label="Appraisal result">
@@ -225,8 +303,10 @@
       Fan-made tool for
       <a href="https://store.steampowered.com/app/4348910/Probably_Stolen__Cyberpunk_Shopkeeper_Sim/" target="_blank" rel="noopener">Probably Stolen</a>
       — thanks to Questing Goose Studio for making the game.
-      Bugs or requests?
-      <a href="https://steamcommunity.com/profiles/76561198259901120/" target="_blank" rel="noopener">Send a Steam invite</a>.
+      Based on
+      <a href="https://github.com/halconrandom/probablysheeter" target="_blank" rel="noopener">Probably Stolen Sheeter</a>
+      by halcon.dev. Bugs or requests?
+      <a href="https://github.com/17bryen/probably-appraisal-tool/issues" target="_blank" rel="noopener">Open an issue</a>.
     </p>
   </footer>
 
