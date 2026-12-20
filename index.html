@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css" />
+  <link rel="stylesheet" href="styles.css?v=0.7.1" />
 </head>
 <body>
   <div class="bg-scrim" aria-hidden="true"></div>
@@ -16,7 +16,7 @@
   <header class="app-header">
     <div class="title-block">
       <h1>PROBABLY APPRAISAL TOOL</h1>
-      <p class="subtitle" id="subtitle">Appraisal Sheet for Ribwich Sandwiches</p>
+      <p class="subtitle" id="subtitle">Appraisal Sheet for Cybernetic Hands</p>
     </div>
     <div class="header-actions">
       <label class="rank-picker" title="Your appraiser rank sets the Commission fee you earn">
@@ -35,8 +35,8 @@
   <!-- Sheet selector: each tab swaps which appraisal guide is active.
        Both sheets share the same receipt panel on the right. -->
   <nav class="sheet-tabs" aria-label="Appraisal sheet selector">
-    <button class="tab-btn" data-sheet="ribwich" data-active="true" type="button">Ribwich Sandwich</button>
-    <button class="tab-btn" data-sheet="hand" type="button">Cybernetic Hand</button>
+    <button class="tab-btn" data-sheet="hand" data-active="true" type="button">Cybernetic Hand</button>
+    <button class="tab-btn" data-sheet="ribwich" type="button">Ribwich Sandwich</button>
     <button class="tab-btn" data-sheet="plasma" type="button">Plasma Fuel</button>
   </nav>
 
@@ -44,7 +44,7 @@
     <section class="panel conditions-panel" aria-label="Item conditions">
 
       <!-- ================= RIBWICH SHEET ================= -->
-      <div class="card conditions-card" id="ribwichCard">
+      <div class="card conditions-card" id="ribwichCard" hidden>
 
         <!-- 1. Packaging -->
         <div class="row">
@@ -148,7 +148,7 @@
       </div>
 
       <!-- ================= CYBERNETIC HAND SHEET ================= -->
-      <div class="card conditions-card" id="handCard" hidden>
+      <div class="card conditions-card" id="handCard">
 
         <!-- 1. Material -->
         <div class="row">
@@ -310,6 +310,6 @@
     </p>
   </footer>
 
-  <script src="app.js"></script>
+  <script src="app.js?v=0.7.1"></script>
 </body>
 </html>

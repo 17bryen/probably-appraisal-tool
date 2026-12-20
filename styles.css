@@ -433,18 +433,14 @@ body {
   font-family: 'Poppins', inherit;
   font-size: clamp(30px, 4vw, 40px);
   font-weight: 700;
-  background: linear-gradient(135deg, var(--amp-2), var(--amp-3));
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-  transition: all 0.3s var(--ease);
+  color: #3bb4e0;
+  text-shadow: 0 2px 14px rgba(21, 205, 202, 0.3);
+  transition: color 0.3s var(--ease);
   font-variant-numeric: tabular-nums;
 }
 .receipt-total.counterfeit {
-  background: none;
-  -webkit-background-clip: initial;
-  background-clip: initial;
   color: var(--danger);
+  text-shadow: 0 2px 14px rgba(255, 107, 129, 0.3);
 }
 
 .breakdown {

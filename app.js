@@ -128,7 +128,7 @@ let currentRank = 0;
 // compute function it calls. Both sheets keep their own state permanently,
 // so switching tabs back and forth never loses what was entered.
 
-let currentSheet = 'ribwich';
+let currentSheet = 'hand';
 
 // Frozen so a stray `Object.assign(DEFAULT_..., ...)` bug can never mutate
 // the defaults themselves — Reset always copies from these.

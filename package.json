@@ -1,6 +1,6 @@
 {
   "name": "probably-appraisal-tool",
-  "version": "0.7.0",
+  "version": "0.7.1",
   "description": "Appraisal sheets for Cybernetic Hands, Ribwich Sandwiches and Plasma Fuel",
   "main": "index.html",
   "scripts": {

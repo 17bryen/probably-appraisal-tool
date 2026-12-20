@@ -7,7 +7,7 @@ Instead of doing the Station Trade Commission math by hand every time you inspec
 ## How to use
 
 1. Open `index.html` in any browser — no install, no build step, no server required.
-2. Pick a sheet at the top: **Ribwich Sandwich**, **Cybernetic Hand** or **Plasma Fuel**, and set your appraiser rank (top right).
+2. Pick a sheet at the top: **Cybernetic Hand**, **Ribwich Sandwich** or **Plasma Fuel**, and set your appraiser rank (top right).
 3. Click through each condition exactly as shown on the item in-game:
    - **Ribwich Sandwich**: packaging, production date (year + month), packing facility number, deluxe parts (sesame bun / extra pickles), patty count, Davre logo, Ribwich sticker.
    - **Cybernetic Hand**: material, condition, control interface, add-ons (armored / blade).
