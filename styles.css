@@ -597,3 +597,34 @@ body {
 .rank-picker select option { color: #111; }
 .switch.switch-wide { flex-wrap: wrap; border-radius: 18px; }
 .breakdown li.info + li.info { border-top: none; margin-top: 0; padding-top: 4px; }
+
+/* ===== Reset button at the bottom of the open sheet ===== */
+.form-actions { padding: 14px 0 16px; }
+.form-actions .reset-btn { width: 100%; }
+
+/* ===== Stacked rows: label on top, a grid of choices below ===== */
+.row.row-stack { flex-direction: column; align-items: stretch; gap: 8px; }
+.switch.pick-grid {
+  display: grid;
+  border-radius: 14px;
+  gap: 3px;
+  padding: 4px;
+}
+.pick-grid .switch-opt { padding: 7px 4px; border-radius: 10px; text-align: center; font-variant-numeric: tabular-nums; }
+/* Fixed column counts so "Not shown" closes out the last row:
+   12 years / 12 months + Not shown (2 wide) = 2 rows of 7,
+   35 facilities + Not shown (5 wide) = 4 rows of 10. */
+.pick-years, .pick-months { grid-template-columns: repeat(7, minmax(0, 1fr)); }
+.pick-facilities { grid-template-columns: repeat(10, minmax(0, 1fr)); }
+.pick-grid .pick-none { grid-column: span 2; }
+.pick-facilities .pick-none { grid-column: span 5; }
+/* Facility quality at a glance, before you pick it */
+.pick-grid .pick-high:not([data-active="true"]) { color: var(--amp-4); }
+.pick-grid .pick-low:not([data-active="true"]) { color: var(--danger); }
+
+/* The open sheet can now be taller than the window: let the left side scroll. */
+.conditions-panel { align-self: stretch; overflow-y: auto; }
+.conditions-panel { scrollbar-width: thin; scrollbar-color: rgba(255, 255, 255, 0.25) transparent; }
+.conditions-panel::-webkit-scrollbar { width: 8px; }
+.conditions-panel::-webkit-scrollbar-track { background: transparent; }
+.conditions-panel::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.25); border-radius: 8px; }

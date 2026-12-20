@@ -25,15 +25,6 @@ const RUN_2 = { minYear: 432, maxYear: 438 };
 const HIGH_QUALITY_FACILITIES = [1, 2, 5, 8, 21, 34]; // +50 credits
 const LOW_QUALITY_FACILITIES = [7, 15, 18, 26, 31]; // -50 credits
 
-// Bounds the year number field accepts (a bit wider than the valid runs so
-// the user can type an obviously-wrong printed year and see it flagged).
-const YEAR_MIN = 420;
-const YEAR_MAX = 445;
-const FACILITY_MIN = 1;
-const FACILITY_MAX = 35;
-
-// Used only to label the month stepper (Jan = index 0).
-const MONTH_LABELS = ['JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC'];
 
 // ============================================================
 // CYBERNETIC HAND SHEET — rule constants
@@ -134,11 +125,9 @@ let currentSheet = 'hand';
 // the defaults themselves — Reset always copies from these.
 const DEFAULT_RIBWICH_STATE = Object.freeze({
   packaging: 'sealed', // 'sealed' | 'counterfeit'
-  year: 433, // whatever the year field currently shows
-  month: 6, // 1-12, whatever the month stepper currently shows
-  dateInvalid: false, // true = user explicitly marked the date as missing/illegible
-  facility: 1, // whatever the facility field currently shows
-  facilityInvalid: false, // true = user explicitly marked the facility as missing/illegible
+  year: 433, // production year, or null = not shown (or not a production year)
+  month: 6, // 1-12, or null = not shown
+  facility: 1, // 1-35, or null = not shown
   sesame: 'no', // 'yes' | 'no' — sesame bun present
   pickles: 'no', // 'yes' | 'no' — extra pickles present
   doublePatty: 'no', // 'yes' | 'no'
@@ -174,9 +163,6 @@ const handCard = document.getElementById('handCard');
 const plasmaCard = document.getElementById('plasmaCard');
 const sealTagEl = document.getElementById('sealTag');
 const rankSelect = document.getElementById('rankSelect');
-const yearInput = document.querySelector('.numfield[data-field="year"] .numfield-input');
-const facilityInput = document.querySelector('.numfield[data-field="facility"] .numfield-input');
-const monthValueEl = document.getElementById('monthValue');
 const facilityTagEl = document.getElementById('facilityTag');
 const setBonusTagEl = document.getElementById('setBonusTag');
 const breakdownEl = document.getElementById('breakdown');
@@ -186,14 +172,7 @@ const stampOverlay = document.getElementById('stampOverlay');
 const stampText = document.getElementById('stampText');
 const stickerHint = document.getElementById('stickerHint');
 const resetBtn = document.getElementById('resetBtn');
-const dateInvalidBtn = document.querySelector('[data-action="dateInvalid"]');
-const facilityInvalidBtn = document.querySelector('[data-action="facilityInvalid"]');
-
-// Clamps a number into [min, max] — used so typing or clicking past the
-// edges can't produce a value the field isn't meant to hold.
-function clamp(value, min, max) {
-  return Math.min(max, Math.max(min, value));
-}
+const formActions = document.getElementById('formActions');
 
 // ============================================================
 // Sheet tabs
@@ -212,84 +191,12 @@ document.querySelectorAll('.tab-btn').forEach((tab) => {
     ribwichCard.hidden = currentSheet !== 'ribwich';
     handCard.hidden = currentSheet !== 'hand';
     plasmaCard.hidden = currentSheet !== 'plasma';
+    // The reset button sits at the bottom of whichever sheet is open.
+    ({ ribwich: ribwichCard, hand: handCard, plasma: plasmaCard })[currentSheet].appendChild(formActions);
     subtitleEl.textContent = SHEET_SUBTITLES[currentSheet];
     lastTotal = null; // next result should animate up fresh, not from the other sheet's total
     recalculate();
   });
-});
-
-// ============================================================
-// RIBWICH controls
-// ============================================================
-
-// ---- Year field: type a number directly, or click the +/- arrows ----------
-
-function setYear(value) {
-  ribwichState.year = clamp(value, YEAR_MIN, YEAR_MAX);
-  yearInput.value = ribwichState.year;
-  // Typing/clicking a concrete year always means the date IS visible,
-  // so it clears the "no date" override.
-  ribwichState.dateInvalid = false;
-  dateInvalidBtn.dataset.active = 'false';
-  recalculate();
-}
-
-yearInput.addEventListener('input', () => {
-  const n = parseInt(yearInput.value, 10);
-  if (!Number.isNaN(n)) setYear(n);
-});
-yearInput.addEventListener('blur', () => setYear(parseInt(yearInput.value, 10) || ribwichState.year));
-
-document.querySelector('.numfield[data-field="year"] [data-dir="-1"]').addEventListener('click', () => setYear(ribwichState.year - 1));
-document.querySelector('.numfield[data-field="year"] [data-dir="1"]').addEventListener('click', () => setYear(ribwichState.year + 1));
-
-// ---- Facility field: same pattern as year, range 1-35 ----------------------
-
-function setFacility(value) {
-  ribwichState.facility = clamp(value, FACILITY_MIN, FACILITY_MAX);
-  facilityInput.value = ribwichState.facility;
-  ribwichState.facilityInvalid = false;
-  facilityInvalidBtn.dataset.active = 'false';
-  recalculate();
-}
-
-facilityInput.addEventListener('input', () => {
-  const n = parseInt(facilityInput.value, 10);
-  if (!Number.isNaN(n)) setFacility(n);
-});
-facilityInput.addEventListener('blur', () => setFacility(parseInt(facilityInput.value, 10) || ribwichState.facility));
-
-document.querySelector('.numfield[data-field="facility"] [data-dir="-1"]').addEventListener('click', () => setFacility(ribwichState.facility - 1));
-document.querySelector('.numfield[data-field="facility"] [data-dir="1"]').addEventListener('click', () => setFacility(ribwichState.facility + 1));
-
-// ---- Month stepper: click-only, wraps around 1-12 ---------------------------
-
-function setMonth(value) {
-  // Wrap 0 -> 12 and 13 -> 1 so clicking past either edge cycles instead of
-  // getting stuck — months don't have an "invalid" concept like years do.
-  ribwichState.month = ((value - 1 + 12) % 12) + 1;
-  monthValueEl.textContent = MONTH_LABELS[ribwichState.month - 1];
-  ribwichState.dateInvalid = false;
-  dateInvalidBtn.dataset.active = 'false';
-  recalculate();
-}
-
-document.querySelector('.stepper[data-field="month"] [data-dir="-1"]').addEventListener('click', () => setMonth(ribwichState.month - 1));
-document.querySelector('.stepper[data-field="month"] [data-dir="1"]').addEventListener('click', () => setMonth(ribwichState.month + 1));
-
-// ---- "Missing / Invalid" override chips for date & facility -----------------
-// Cover the case where there's no printed number at all to type in.
-
-dateInvalidBtn.addEventListener('click', () => {
-  ribwichState.dateInvalid = !ribwichState.dateInvalid;
-  dateInvalidBtn.dataset.active = ribwichState.dateInvalid ? 'true' : 'false';
-  recalculate();
-});
-
-facilityInvalidBtn.addEventListener('click', () => {
-  ribwichState.facilityInvalid = !ribwichState.facilityInvalid;
-  facilityInvalidBtn.dataset.active = ribwichState.facilityInvalid ? 'true' : 'false';
-  recalculate();
 });
 
 // ============================================================
@@ -325,6 +232,12 @@ function bindSwitch(groupName, onSelect) {
 
 // Ribwich sheet
 bindSwitch('packaging', (v) => (ribwichState.packaging = v));
+// Year, month and facility grids: 'none' is the "Not shown" cell.
+const gridNumber = (v) => (v === 'none' ? null : parseInt(v, 10));
+const gridValue = (n) => (n === null ? 'none' : String(n));
+bindSwitch('year', (v) => (ribwichState.year = gridNumber(v)));
+bindSwitch('month', (v) => (ribwichState.month = gridNumber(v)));
+bindSwitch('facility', (v) => (ribwichState.facility = gridNumber(v)));
 bindSwitch('sesame', (v) => (ribwichState.sesame = v));
 bindSwitch('pickles', (v) => (ribwichState.pickles = v));
 bindSwitch('doublePatty', (v) => (ribwichState.doublePatty = v));
@@ -369,11 +282,9 @@ resetBtn.addEventListener('click', () => {
   setSwitchGroup('doublePatty', ribwichState.doublePatty);
   setSwitchGroup('davreLogo', ribwichState.davreLogo);
   setSwitchGroup('sticker', ribwichState.sticker);
-  yearInput.value = ribwichState.year;
-  facilityInput.value = ribwichState.facility;
-  monthValueEl.textContent = MONTH_LABELS[ribwichState.month - 1];
-  dateInvalidBtn.dataset.active = 'false';
-  facilityInvalidBtn.dataset.active = 'false';
+  setSwitchGroup('year', gridValue(ribwichState.year));
+  setSwitchGroup('month', gridValue(ribwichState.month));
+  setSwitchGroup('facility', gridValue(ribwichState.facility));
 
   // Cybernetic hand sheet controls
   setSwitchGroup('material', handState.material);
@@ -415,18 +326,18 @@ function computeRibwich() {
 
   // --- Rule 2: production date ---
   let run = null;
-  if (ribwichState.dateInvalid) {
-    reasons.push('Production date missing or illegible');
+  if (ribwichState.year === null || ribwichState.month === null) {
+    reasons.push('Production date not shown or not a production year');
   } else {
     run = getRun(ribwichState.year);
     if (!run) reasons.push('Production date outside known production runs');
   }
 
   // --- Rule 3: packing facility ---
-  if (ribwichState.facilityInvalid) {
-    reasons.push('Facility number missing or illegible');
+  if (ribwichState.facility === null) {
+    reasons.push('Facility number not shown');
   }
-  // (No range check needed: the field is clamped to 1-35 by construction.)
+  // (No range check needed: the grid only offers 01-35.)
 
   // --- Rule 4: deluxe edition ---
   // Genuine states are "both present" (deluxe) or "both absent" (regular).
@@ -544,7 +455,7 @@ function updateStickerHint(run) {
 // Updates the small colored tag next to "Packing Facility" so the user gets
 // instant feedback on whether the typed number is high/low quality.
 function updateFacilityTag() {
-  if (ribwichState.facilityInvalid) {
+  if (ribwichState.facility === null) {
     facilityTagEl.textContent = '';
     facilityTagEl.className = 'tag';
     return;

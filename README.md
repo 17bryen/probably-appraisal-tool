@@ -13,9 +13,9 @@ Instead of doing the Station Trade Commission math by hand every time you inspec
    - **Cybernetic Hand**: material, condition, control interface, add-ons (armored / blade).
    - **Plasma Fuel**: seal, plasma color, casing wear, cracks, uncovered screws, reinforced casing.
 4. The receipt on the right updates live as you click — total value, a full itemized breakdown, a GENUINE / COUNTERFEIT stamp for Ribwiches, the range that counts as a Perfect estimate, and the fee your rank earns for it.
-5. Use **RESET** to clear the current sheet's inputs back to their defaults. It doesn't reload the page or lose your place.
+5. Use **RESET** (bottom of the sheet) to clear the current sheet's inputs back to their defaults. It doesn't reload the page or lose your place.
 
-Numeric fields (production year, facility number) can be typed directly or adjusted with the +/− buttons — whichever is faster for the number printed on the item.
+Production year, month and packing facility are grids of the values Davre actually used, plus **Not shown** for a missing number. A year outside both production runs is counterfeit the same way, so pick Not shown for it too. On the facility grid, high-quality facilities are green and low-quality ones red.
 
 ## Pricing rules
 
