@@ -16,7 +16,7 @@ Instead of doing the Station Trade Commission math by hand every time you inspec
 5. Hover (or tap) a section name with a dotted underline to see the pictures from the in-game guide for each option.
 6. Use **RESET** (bottom of the sheet) to clear the current sheet's inputs back to their defaults. It doesn't reload the page or lose your place.
 
-Production year, month and packing facility are grids of the values Davre actually used, plus **Not shown** for a missing number. A year outside both production runs is counterfeit the same way, so pick Not shown for it too. On the facility grid, high-quality facilities are green and low-quality ones red.
+Production year, month and packing facility are buttons showing the current choice; click one to open a grid of the values Davre actually used, plus **Not shown** for a missing number. A year outside both production runs is counterfeit the same way, so pick Not shown for it too. On the facility grid, high-quality facilities are green and low-quality ones red.
 
 ## Pricing rules
 

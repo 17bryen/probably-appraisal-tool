@@ -742,10 +742,80 @@ function showStamp(kind, label) {
 
 // Single entry point every event handler calls after touching state:
 // recompute the active sheet's appraisal and redraw the receipt to match.
+// ============================================================
+// Collapsible grid pickers (Ribwich year, month, facility)
+// ============================================================
+// Each picker is a button showing the current choice; clicking it opens a
+// calendar-style grid below it. Picking a cell closes it again.
+
+const pickers = [...document.querySelectorAll('.picker')];
+// Each pop-up moves to <body>: the glass card's backdrop-filter would
+// otherwise make position:fixed relative to the card, not the window.
+pickers.forEach((p) => {
+  p.pop = p.querySelector('.picker-pop');
+  document.body.appendChild(p.pop);
+});
+
+function closePickers(except) {
+  pickers.forEach((p) => {
+    if (p === except) return;
+    p.pop.hidden = true;
+    p.querySelector('.picker-btn').setAttribute('aria-expanded', 'false');
+    p.classList.remove('open');
+  });
+}
+
+// The pop-up is fixed to the window so the scrolling panel can't clip it.
+function placePicker(p) {
+  const btn = p.querySelector('.picker-btn').getBoundingClientRect();
+  const pop = p.pop;
+  const w = pop.offsetWidth;
+  const h = pop.offsetHeight;
+  const left = Math.max(8, Math.min(btn.right - w, window.innerWidth - w - 8));
+  let top = btn.bottom + 6;
+  if (top + h > window.innerHeight - 8) top = Math.max(8, btn.top - h - 6);
+  pop.style.left = `${left}px`;
+  pop.style.top = `${top}px`;
+}
+
+// Shows each picker's current choice on its button.
+function syncPickers() {
+  pickers.forEach((p) => {
+    const active = p.pop.querySelector('.switch-opt[data-active="true"]');
+    p.querySelector('.picker-value').textContent = active ? active.textContent : '—';
+    p.classList.toggle('picker-none', !!active && active.dataset.value === 'none');
+  });
+}
+
+pickers.forEach((p) => {
+  const btn = p.querySelector('.picker-btn');
+  const pop = p.pop;
+  btn.addEventListener('click', (e) => {
+    e.stopPropagation();
+    const opening = pop.hidden;
+    closePickers();
+    if (!opening) return;
+    pop.hidden = false;
+    p.classList.add('open');
+    btn.setAttribute('aria-expanded', 'true');
+    placePicker(p);
+  });
+  pop.addEventListener('click', (e) => {
+    e.stopPropagation();
+    if (e.target.closest('.switch-opt')) closePickers();
+  });
+});
+document.addEventListener('click', () => closePickers());
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closePickers(); });
+document.addEventListener('scroll', () => closePickers(), true);
+window.addEventListener('resize', () => closePickers());
+document.querySelectorAll('.tab-btn').forEach((t) => t.addEventListener('click', () => closePickers()));
+
 function recalculate() {
   const compute = { ribwich: computeRibwich, hand: computeHand, plasma: computePlasma }[currentSheet];
   const result = compute();
   renderResult(result);
+  syncPickers();
 }
 
 // ---- Init ---------------------------------------------------------------------

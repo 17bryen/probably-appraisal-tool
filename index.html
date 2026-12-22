@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=0.9.0" />
+  <link rel="stylesheet" href="styles.css?v=0.10.0" />
 </head>
 <body>
   <div class="bg-scrim" aria-hidden="true"></div>
@@ -56,94 +56,104 @@
           </div>
         </div>
 
-        <!-- 2. Production year: only years Davre produced in -->
-        <div class="row row-stack">
+        <!-- 2. Production date: year and month pickers (only years Davre produced in) -->
+        <div class="row">
           <div class="row-label">
-            <span class="name">Production Year</span>
-            <span class="hint">1st run 425-429 · 2nd run 432-438 · any other year counts as not shown</span>
+            <span class="name">Production Date</span>
+            <span class="hint">1st run 425-429 · 2nd run 432-438</span>
           </div>
-          <div class="switch pick-grid pick-years" data-group="year">
-            <button class="switch-opt" data-value="425">425</button>
-            <button class="switch-opt" data-value="426">426</button>
-            <button class="switch-opt" data-value="427">427</button>
-            <button class="switch-opt" data-value="428">428</button>
-            <button class="switch-opt" data-value="429">429</button>
-            <button class="switch-opt" data-value="432">432</button>
-            <button class="switch-opt" data-value="433" data-active="true">433</button>
-            <button class="switch-opt" data-value="434">434</button>
-            <button class="switch-opt" data-value="435">435</button>
-            <button class="switch-opt" data-value="436">436</button>
-            <button class="switch-opt" data-value="437">437</button>
-            <button class="switch-opt" data-value="438">438</button>
-            <button class="switch-opt switch-danger pick-none" data-value="none">Not shown</button>
+          <div class="picker-group">
+          <div class="picker" data-picker="year">
+            <button class="picker-btn" type="button" aria-haspopup="true" aria-expanded="false" aria-label="Production year"><span class="picker-value"></span><span class="picker-caret">▾</span></button>
+            <div class="picker-pop" hidden>
+              <div class="switch pick-grid pick-years" data-group="year">
+                <button class="switch-opt" data-value="425">425</button>
+                <button class="switch-opt" data-value="426">426</button>
+                <button class="switch-opt" data-value="427">427</button>
+                <button class="switch-opt" data-value="428">428</button>
+                <button class="switch-opt" data-value="429">429</button>
+                <button class="switch-opt" data-value="432">432</button>
+                <button class="switch-opt" data-value="433" data-active="true">433</button>
+                <button class="switch-opt" data-value="434">434</button>
+                <button class="switch-opt" data-value="435">435</button>
+                <button class="switch-opt" data-value="436">436</button>
+                <button class="switch-opt" data-value="437">437</button>
+                <button class="switch-opt" data-value="438">438</button>
+                <button class="switch-opt switch-danger pick-none" data-value="none">Not shown</button>
+              </div>
+            </div>
+          </div>
+          <div class="picker" data-picker="month">
+            <button class="picker-btn" type="button" aria-haspopup="true" aria-expanded="false" aria-label="Production month"><span class="picker-value"></span><span class="picker-caret">▾</span></button>
+            <div class="picker-pop" hidden>
+              <div class="switch pick-grid pick-months" data-group="month">
+                <button class="switch-opt" data-value="1">JAN</button>
+                <button class="switch-opt" data-value="2">FEB</button>
+                <button class="switch-opt" data-value="3">MAR</button>
+                <button class="switch-opt" data-value="4">APR</button>
+                <button class="switch-opt" data-value="5">MAY</button>
+                <button class="switch-opt" data-value="6" data-active="true">JUN</button>
+                <button class="switch-opt" data-value="7">JUL</button>
+                <button class="switch-opt" data-value="8">AUG</button>
+                <button class="switch-opt" data-value="9">SEP</button>
+                <button class="switch-opt" data-value="10">OCT</button>
+                <button class="switch-opt" data-value="11">NOV</button>
+                <button class="switch-opt" data-value="12">DEC</button>
+                <button class="switch-opt switch-danger pick-none" data-value="none">Not shown</button>
+              </div>
+            </div>
+          </div>
           </div>
         </div>
 
-        <!-- 3. Production month -->
-        <div class="row row-stack">
-          <div class="row-label">
-            <span class="name">Production Month</span>
-          </div>
-          <div class="switch pick-grid pick-months" data-group="month">
-            <button class="switch-opt" data-value="1">JAN</button>
-            <button class="switch-opt" data-value="2">FEB</button>
-            <button class="switch-opt" data-value="3">MAR</button>
-            <button class="switch-opt" data-value="4">APR</button>
-            <button class="switch-opt" data-value="5">MAY</button>
-            <button class="switch-opt" data-value="6" data-active="true">JUN</button>
-            <button class="switch-opt" data-value="7">JUL</button>
-            <button class="switch-opt" data-value="8">AUG</button>
-            <button class="switch-opt" data-value="9">SEP</button>
-            <button class="switch-opt" data-value="10">OCT</button>
-            <button class="switch-opt" data-value="11">NOV</button>
-            <button class="switch-opt" data-value="12">DEC</button>
-            <button class="switch-opt switch-danger pick-none" data-value="none">Not shown</button>
-          </div>
-        </div>
-
-        <!-- 4. Packing facility -->
-        <div class="row row-stack">
+        <!-- 3. Packing facility -->
+        <div class="row">
           <div class="row-label">
             <span class="name">Packing Facility</span>
             <span class="tag" id="facilityTag"></span>
           </div>
-          <div class="switch pick-grid pick-facilities" data-group="facility">
-            <button class="switch-opt pick-high" data-value="1" data-active="true">01</button>
-            <button class="switch-opt pick-high" data-value="2">02</button>
-            <button class="switch-opt" data-value="3">03</button>
-            <button class="switch-opt" data-value="4">04</button>
-            <button class="switch-opt pick-high" data-value="5">05</button>
-            <button class="switch-opt" data-value="6">06</button>
-            <button class="switch-opt pick-low" data-value="7">07</button>
-            <button class="switch-opt pick-high" data-value="8">08</button>
-            <button class="switch-opt" data-value="9">09</button>
-            <button class="switch-opt" data-value="10">10</button>
-            <button class="switch-opt" data-value="11">11</button>
-            <button class="switch-opt" data-value="12">12</button>
-            <button class="switch-opt" data-value="13">13</button>
-            <button class="switch-opt" data-value="14">14</button>
-            <button class="switch-opt pick-low" data-value="15">15</button>
-            <button class="switch-opt" data-value="16">16</button>
-            <button class="switch-opt" data-value="17">17</button>
-            <button class="switch-opt pick-low" data-value="18">18</button>
-            <button class="switch-opt" data-value="19">19</button>
-            <button class="switch-opt" data-value="20">20</button>
-            <button class="switch-opt pick-high" data-value="21">21</button>
-            <button class="switch-opt" data-value="22">22</button>
-            <button class="switch-opt" data-value="23">23</button>
-            <button class="switch-opt" data-value="24">24</button>
-            <button class="switch-opt" data-value="25">25</button>
-            <button class="switch-opt pick-low" data-value="26">26</button>
-            <button class="switch-opt" data-value="27">27</button>
-            <button class="switch-opt" data-value="28">28</button>
-            <button class="switch-opt" data-value="29">29</button>
-            <button class="switch-opt" data-value="30">30</button>
-            <button class="switch-opt pick-low" data-value="31">31</button>
-            <button class="switch-opt" data-value="32">32</button>
-            <button class="switch-opt" data-value="33">33</button>
-            <button class="switch-opt pick-high" data-value="34">34</button>
-            <button class="switch-opt" data-value="35">35</button>
-            <button class="switch-opt switch-danger pick-none" data-value="none">Not shown</button>
+          <div class="picker" data-picker="facility">
+            <button class="picker-btn" type="button" aria-haspopup="true" aria-expanded="false" aria-label="Packing facility"><span class="picker-value"></span><span class="picker-caret">▾</span></button>
+            <div class="picker-pop" hidden>
+              <div class="switch pick-grid pick-facilities" data-group="facility">
+                <button class="switch-opt pick-high" data-value="1" data-active="true">01</button>
+                <button class="switch-opt pick-high" data-value="2">02</button>
+                <button class="switch-opt" data-value="3">03</button>
+                <button class="switch-opt" data-value="4">04</button>
+                <button class="switch-opt pick-high" data-value="5">05</button>
+                <button class="switch-opt" data-value="6">06</button>
+                <button class="switch-opt pick-low" data-value="7">07</button>
+                <button class="switch-opt pick-high" data-value="8">08</button>
+                <button class="switch-opt" data-value="9">09</button>
+                <button class="switch-opt" data-value="10">10</button>
+                <button class="switch-opt" data-value="11">11</button>
+                <button class="switch-opt" data-value="12">12</button>
+                <button class="switch-opt" data-value="13">13</button>
+                <button class="switch-opt" data-value="14">14</button>
+                <button class="switch-opt pick-low" data-value="15">15</button>
+                <button class="switch-opt" data-value="16">16</button>
+                <button class="switch-opt" data-value="17">17</button>
+                <button class="switch-opt pick-low" data-value="18">18</button>
+                <button class="switch-opt" data-value="19">19</button>
+                <button class="switch-opt" data-value="20">20</button>
+                <button class="switch-opt pick-high" data-value="21">21</button>
+                <button class="switch-opt" data-value="22">22</button>
+                <button class="switch-opt" data-value="23">23</button>
+                <button class="switch-opt" data-value="24">24</button>
+                <button class="switch-opt" data-value="25">25</button>
+                <button class="switch-opt pick-low" data-value="26">26</button>
+                <button class="switch-opt" data-value="27">27</button>
+                <button class="switch-opt" data-value="28">28</button>
+                <button class="switch-opt" data-value="29">29</button>
+                <button class="switch-opt" data-value="30">30</button>
+                <button class="switch-opt pick-low" data-value="31">31</button>
+                <button class="switch-opt" data-value="32">32</button>
+                <button class="switch-opt" data-value="33">33</button>
+                <button class="switch-opt pick-high" data-value="34">34</button>
+                <button class="switch-opt" data-value="35">35</button>
+                <button class="switch-opt switch-danger pick-none" data-value="none">Not shown</button>
+              </div>
+            </div>
           </div>
         </div>
 
@@ -368,7 +378,7 @@
   </footer>
 
   <div class="ref-tip" id="refTip" role="tooltip" hidden></div>
-  <script src="refs.js?v=0.9.0"></script>
-  <script src="app.js?v=0.9.0"></script>
+  <script src="refs.js?v=0.10.0"></script>
+  <script src="app.js?v=0.10.0"></script>
 </body>
 </html>
