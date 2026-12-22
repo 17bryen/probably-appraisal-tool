@@ -13,7 +13,8 @@ Instead of doing the Station Trade Commission math by hand every time you inspec
    - **Cybernetic Hand**: material, condition, control interface, add-ons (armored / blade).
    - **Plasma Fuel**: seal, plasma color, casing wear, cracks, uncovered screws, reinforced casing.
 4. The receipt on the right updates live as you click — total value, a full itemized breakdown, a GENUINE / COUNTERFEIT stamp for Ribwiches, the range that counts as a Perfect estimate, and the fee your rank earns for it.
-5. Use **RESET** (bottom of the sheet) to clear the current sheet's inputs back to their defaults. It doesn't reload the page or lose your place.
+5. Hover (or tap) a section name with a dotted underline to see the pictures from the in-game guide for each option.
+6. Use **RESET** (bottom of the sheet) to clear the current sheet's inputs back to their defaults. It doesn't reload the page or lose your place.
 
 Production year, month and packing facility are grids of the values Davre actually used, plus **Not shown** for a missing number. A year outside both production runs is counterfeit the same way, so pick Not shown for it too. On the facility grid, high-quality facilities are green and low-quality ones red.
 
@@ -40,6 +41,8 @@ The Commission fee is your rank's base fee plus a percentage of your estimate; a
 | Master | 100 | 25% | 21% | refused | refused | refused |
 
 ## Credits
+
+Reference pictures (in `ref/`) come from Probably Stolen's own appraisal guides and item art, © Questing Goose Studio, and are used here only as a reference for players.
 
 Built on [Probably Stolen Sheeter](https://github.com/halconrandom/probablysheeter) by halcon.dev, which made the original Ribwich and Cybernetic Hand sheets.
 

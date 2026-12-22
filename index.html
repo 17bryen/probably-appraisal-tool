@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=0.8.0" />
+  <link rel="stylesheet" href="styles.css?v=0.9.0" />
 </head>
 <body>
   <div class="bg-scrim" aria-hidden="true"></div>
@@ -48,7 +48,7 @@
         <!-- 1. Packaging -->
         <div class="row">
           <div class="row-label">
-            <span class="name">Packaging</span>
+            <span class="name has-ref" data-ref="packaging" tabindex="0">Packaging</span>
           </div>
           <div class="switch" data-group="packaging" data-value="sealed">
             <button class="switch-opt" data-value="sealed" data-active="true">Sealed</button>
@@ -150,7 +150,7 @@
         <!-- 4. Deluxe edition -->
         <div class="row">
           <div class="row-label">
-            <span class="name">Deluxe Edition</span>
+            <span class="name has-ref" data-ref="deluxe" tabindex="0">Deluxe Edition</span>
           </div>
           <div class="deluxe-controls">
             <div class="switch" data-group="sesame">
@@ -167,7 +167,7 @@
         <!-- 5. Double meat patty -->
         <div class="row">
           <div class="row-label">
-            <span class="name">Double Meat Patty</span>
+            <span class="name has-ref" data-ref="doublePatty" tabindex="0">Double Meat Patty</span>
           </div>
           <div class="switch" data-group="doublePatty">
             <button class="switch-opt" data-value="no" data-active="true">Single Patty</button>
@@ -178,7 +178,7 @@
         <!-- 6. Davre logo -->
         <div class="row">
           <div class="row-label">
-            <span class="name">Davre Logo</span>
+            <span class="name has-ref" data-ref="davreLogo" tabindex="0">Davre Logo</span>
           </div>
           <div class="switch" data-group="davreLogo">
             <button class="switch-opt" data-value="genuine" data-active="true">Genuine</button>
@@ -189,7 +189,7 @@
         <!-- 7. Ribwich sticker -->
         <div class="row">
           <div class="row-label">
-            <span class="name">Ribwich Sticker</span>
+            <span class="name has-ref" data-ref="sticker" tabindex="0">Ribwich Sticker</span>
             <span class="hint" id="stickerHint">Pick a date first</span>
           </div>
           <div class="switch" data-group="sticker">
@@ -206,7 +206,7 @@
         <!-- 1. Material -->
         <div class="row">
           <div class="row-label">
-            <span class="name">Material</span>
+            <span class="name has-ref" data-ref="material" tabindex="0">Material</span>
           </div>
           <div class="switch" data-group="material">
             <button class="switch-opt" data-value="aluminum" data-active="true">Aluminum</button>
@@ -218,7 +218,7 @@
         <!-- 2. Condition -->
         <div class="row">
           <div class="row-label">
-            <span class="name">Condition</span>
+            <span class="name has-ref" data-ref="condition" tabindex="0">Condition</span>
           </div>
           <div class="switch" data-group="condition">
             <button class="switch-opt" data-value="none" data-active="true">None</button>
@@ -230,7 +230,7 @@
         <!-- 3. Control interface -->
         <div class="row">
           <div class="row-label">
-            <span class="name">Control Interface</span>
+            <span class="name has-ref" data-ref="control" tabindex="0">Control Interface</span>
           </div>
           <div class="switch" data-group="control">
             <button class="switch-opt" data-value="emg" data-active="true">EMG</button>
@@ -243,7 +243,7 @@
         <!-- 4. Add-ons (independent, both can apply) -->
         <div class="row">
           <div class="row-label">
-            <span class="name">Add-ons</span>
+            <span class="name has-ref" data-ref="addons" tabindex="0">Add-ons</span>
             <span class="tag" id="setBonusTag"></span>
           </div>
           <div class="deluxe-controls">
@@ -270,7 +270,7 @@
         <!-- 1. Manufacturer seal -->
         <div class="row">
           <div class="row-label">
-            <span class="name">Seal</span>
+            <span class="name has-ref" data-ref="seal" tabindex="0">Seal</span>
             <span class="tag" id="sealTag"></span>
           </div>
           <div class="switch switch-wide" data-group="seal">
@@ -285,7 +285,7 @@
         <!-- 2. Plasma color -->
         <div class="row">
           <div class="row-label">
-            <span class="name">Plasma Color</span>
+            <span class="name has-ref" data-ref="color" tabindex="0">Plasma Color</span>
             <span class="hint">Not standard or high quality = poor</span>
           </div>
           <div class="switch" data-group="color">
@@ -298,7 +298,7 @@
         <!-- 3. Casing wear -->
         <div class="row">
           <div class="row-label">
-            <span class="name">Casing Wear</span>
+            <span class="name has-ref" data-ref="wear" tabindex="0">Casing Wear</span>
           </div>
           <div class="switch" data-group="wear">
             <button class="switch-opt" data-value="none" data-active="true">None</button>
@@ -310,7 +310,7 @@
         <!-- 4. Other casing conditions (independent) -->
         <div class="row">
           <div class="row-label">
-            <span class="name">Casing</span>
+            <span class="name has-ref" data-ref="casing" tabindex="0">Casing</span>
           </div>
           <div class="deluxe-controls">
             <div class="switch" data-group="crack">
@@ -367,6 +367,8 @@
     </p>
   </footer>
 
-  <script src="app.js?v=0.8.0"></script>
+  <div class="ref-tip" id="refTip" role="tooltip" hidden></div>
+  <script src="refs.js?v=0.9.0"></script>
+  <script src="app.js?v=0.9.0"></script>
 </body>
 </html>
