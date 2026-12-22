@@ -700,5 +700,6 @@ body {
 }
 .picker-pop[hidden] { display: none; }
 .picker-pop .switch.pick-grid { background: transparent; border: none; padding: 0; }
-.picker-pop .pick-years, .picker-pop .pick-months { width: min(380px, calc(100vw - 32px)); }
+.picker-pop .pick-years { width: min(380px, calc(100vw - 32px)); }
+.picker-pop .pick-months { width: min(460px, calc(100vw - 32px)); }
 .picker-pop .pick-facilities { width: min(440px, calc(100vw - 32px)); }
