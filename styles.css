@@ -703,3 +703,45 @@ body {
 .picker-pop .pick-years { width: min(380px, calc(100vw - 32px)); }
 .picker-pop .pick-months { width: min(460px, calc(100vw - 32px)); }
 .picker-pop .pick-facilities { width: min(440px, calc(100vw - 32px)); }
+
+/* ===== Inspectables: full-width reference page ===== */
+.layout.layout-single { grid-template-columns: minmax(0, 1fr); }
+.layout.layout-single .receipt-panel { display: none; }
+.inspect-card { padding: 18px 22px 22px; }
+.inspect-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: 18px;
+  align-items: start;
+}
+.ins-item { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.ins-head { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+.ins-head h3 { margin: 0; font-family: 'Poppins', inherit; font-size: 16px; color: var(--text-main); }
+.ins-genuine { font-size: 12px; font-weight: 600; color: var(--amp-4); }
+.ins-note { margin: 0; font-size: 11.5px; color: var(--text-dim); }
+.ins-note b { color: var(--text-main); }
+.ins-tier { border-radius: 12px; border: 1px solid rgba(255, 255, 255, 0.14); overflow: hidden; }
+.ins-tier-head {
+  display: flex; justify-content: space-between; align-items: center;
+  padding: 8px 12px; font-size: 12px; font-weight: 700; letter-spacing: 0.4px; text-transform: uppercase;
+}
+.ins-tier-value { font-variant-numeric: tabular-nums; }
+.ins-tier-value em { font-style: normal; opacity: 0.85; margin-left: 4px; }
+.sev-3 .ins-tier-head { background: rgba(255, 107, 129, 0.22); color: #ffb3bf; }
+.sev-2 .ins-tier-head { background: rgba(255, 150, 90, 0.2); color: #ffc9a3; }
+.sev-1 .ins-tier-head { background: rgba(255, 200, 90, 0.16); color: #ffe0a3; }
+.ins-checks { list-style: none; margin: 0; padding: 4px 12px 10px; }
+.ins-check { padding: 8px 0; border-bottom: 1px solid rgba(255, 255, 255, 0.08); }
+.ins-check:last-child { border-bottom: none; }
+.ins-check-title { font-size: 12.5px; font-weight: 600; color: var(--text-main); margin-bottom: 6px; }
+.ins-text { font-size: 12px; color: var(--text-dim); line-height: 1.45; }
+.ins-text b { color: var(--text-main); }
+.ins-figs + .ins-text { margin-top: 6px; }
+/* Guide pictures sit on the handbook's paper color, like in game */
+.ins-figs { display: flex; flex-wrap: wrap; gap: 8px; }
+.ins-figs figure {
+  margin: 0; padding: 6px 8px 4px; border-radius: 8px;
+  background: #e6dfd0; display: flex; flex-direction: column; align-items: center; gap: 3px; max-width: 100%;
+}
+.ins-figs img { image-rendering: pixelated; display: block; max-width: 100%; height: auto; }
+.ins-figs figcaption { font-size: 10.5px; font-weight: 600; color: #4a3b3b; }

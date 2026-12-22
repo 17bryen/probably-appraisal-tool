@@ -161,6 +161,8 @@ const subtitleEl = document.getElementById('subtitle');
 const ribwichCard = document.getElementById('ribwichCard');
 const handCard = document.getElementById('handCard');
 const plasmaCard = document.getElementById('plasmaCard');
+const inspectCard = document.getElementById('inspectCard');
+const layoutEl = document.getElementById('layout');
 const sealTagEl = document.getElementById('sealTag');
 const rankSelect = document.getElementById('rankSelect');
 const facilityTagEl = document.getElementById('facilityTag');
@@ -182,6 +184,7 @@ const SHEET_SUBTITLES = {
   ribwich: 'Appraisal Sheet for Ribwich Sandwiches',
   hand: 'Appraisal Sheet for Cybernetic Hands',
   plasma: 'Appraisal Sheet for Plasma Fuel',
+  inspect: 'Spotting fakes: Immunivax, Hemingway Cigarettes, Food Stamps',
 };
 
 document.querySelectorAll('.tab-btn').forEach((tab) => {
@@ -191,8 +194,12 @@ document.querySelectorAll('.tab-btn').forEach((tab) => {
     ribwichCard.hidden = currentSheet !== 'ribwich';
     handCard.hidden = currentSheet !== 'hand';
     plasmaCard.hidden = currentSheet !== 'plasma';
+    inspectCard.hidden = currentSheet !== 'inspect';
+    // Inspectables is reference only: full width, no receipt, no reset.
+    layoutEl.classList.toggle('layout-single', currentSheet === 'inspect');
     // The reset button sits at the bottom of whichever sheet is open.
-    ({ ribwich: ribwichCard, hand: handCard, plasma: plasmaCard })[currentSheet].appendChild(formActions);
+    const formCard = { ribwich: ribwichCard, hand: handCard, plasma: plasmaCard }[currentSheet];
+    if (formCard) formCard.appendChild(formActions);
     subtitleEl.textContent = SHEET_SUBTITLES[currentSheet];
     lastTotal = null; // next result should animate up fresh, not from the other sheet's total
     recalculate();
@@ -813,6 +820,7 @@ document.querySelectorAll('.tab-btn').forEach((t) => t.addEventListener('click',
 
 function recalculate() {
   const compute = { ribwich: computeRibwich, hand: computeHand, plasma: computePlasma }[currentSheet];
+  if (!compute) return; // Inspectables has no appraisal to compute
   const result = compute();
   renderResult(result);
   syncPickers();

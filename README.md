@@ -7,11 +7,12 @@ Instead of doing the Station Trade Commission math by hand every time you inspec
 ## How to use
 
 1. Open `index.html` in any browser — no install, no build step, no server required.
-2. Pick a sheet at the top: **Cybernetic Hand**, **Ribwich Sandwich** or **Plasma Fuel**, and set your appraiser rank (top right).
+2. Pick a sheet at the top: **Cybernetic Hand**, **Ribwich Sandwich**, **Plasma Fuel** or **Inspectables**, and set your appraiser rank (top right).
 3. Click through each condition exactly as shown on the item in-game:
    - **Ribwich Sandwich**: packaging, production date (year + month), packing facility number, deluxe parts (sesame bun / extra pickles), patty count, Davre logo, Ribwich sticker.
    - **Cybernetic Hand**: material, condition, control interface, add-ons (armored / blade).
    - **Plasma Fuel**: seal, plasma color, casing wear, cracks, uncovered screws, reinforced casing.
+   - **Inspectables** (reference only): how to spot flawed Immunivax injectors, Hemingway cigarettes and Food Stamps, with the guide pictures. Each item's flaws are listed from the biggest price drop down.
 4. The receipt on the right updates live as you click — total value, a full itemized breakdown, a GENUINE / COUNTERFEIT stamp for Ribwiches, the range that counts as a Perfect estimate, and the fee your rank earns for it.
 5. Hover (or tap) a section name with a dotted underline to see the pictures from the in-game guide for each option.
 6. Use **RESET** (bottom of the sheet) to clear the current sheet's inputs back to their defaults. It doesn't reload the page or lose your place.
@@ -30,6 +31,8 @@ Plasma Fuel uses the values the game grades your estimate against: base 300 cr, 
 | ZhongHua Shipbuilding | +120 | no wear, cracks or uncovered screws (reinforced is fine), standard color |
 | Republic Naval Requisition | +120 | no cracks, standard color |
 | Ignition Lab | +750 | no wear, cracks, uncovered screws or reinforcement, high quality color |
+
+Inspectables: a flawed item's value is set to a fixed price. Immunivax (genuine 160 cr): unusable 8 cr, counterfeit 40 cr, expired 80 cr. Hemingway Cigarettes (genuine 100 cr): counterfeit 50 cr. Food Stamps (genuine 75% of the printed value): counterfeit 8 cr.
 
 The Commission fee is your rank's base fee plus a percentage of your estimate; a Perfect estimate is within 5% of the true value.
 
